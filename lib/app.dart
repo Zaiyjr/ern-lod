@@ -4,16 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/config/app_flavor.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'features/account/data/repositories/in_memory_account_repository.dart';
+import 'features/account/presentation/bloc/account_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
 import 'features/shell/presentation/pages/main_shell_page.dart';
 import 'injection_container.dart';
 
-/// Root widget: provides [AuthBloc] and routes on its state.
-///
-/// Auth routing is state-driven (`AuthAuthenticated` → [HomePage],
-/// otherwise [AuthPage]) so navigation can never desync from the
-/// session state.
+/// Root widget: provides [AuthBloc] and [AccountBloc], drives [ThemeMode]
+/// from Account Settings, and routes on auth state.
 class RideBookingApp extends StatefulWidget {
   const RideBookingApp({super.key});
 
@@ -23,44 +22,70 @@ class RideBookingApp extends StatefulWidget {
 
 class _RideBookingAppState extends State<RideBookingApp> {
   late final AuthBloc _authBloc;
+  AccountBloc? _accountBloc;
+
+  AccountBloc get _resolvedAccountBloc {
+    return _accountBloc ??= (sl.isRegistered<AccountBloc>()
+        ? sl<AccountBloc>()
+        : AccountBloc(repository: InMemoryAccountRepository()))
+      ..add(const AccountStarted());
+  }
 
   @override
   void initState() {
     super.initState();
     _authBloc = sl<AuthBloc>()..add(const AuthCheckRequested());
+    _accountBloc = _resolvedAccountBloc;
   }
 
   @override
   void dispose() {
     _authBloc.close();
+    _accountBloc?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _authBloc,
-      child: MaterialApp(
-        title: AppConfig.current.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        builder: (context, child) {
-          return DefaultTextStyle(
-            style: TextStyle(
-              color: AppColors.of(context).textPrimary,
-              fontSize: 17,
-              decoration: TextDecoration.none,
-            ),
-            child: child ?? const SizedBox.shrink(),
-          );
+    final accountBloc = _resolvedAccountBloc;
+
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _authBloc),
+        BlocProvider.value(value: accountBloc),
+      ],
+      child: BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthAuthenticated) {
+            accountBloc.add(AccountSyncedWithUser(state.user));
+          }
         },
-        home: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) => switch (state) {
-            AuthAuthenticated() => const MainShellPage(),
-            AuthInitial() || AuthLoading() => const _SplashView(),
-            _ => const AuthPage(),
+        child: BlocBuilder<AccountBloc, AccountState>(
+          builder: (context, accountState) {
+            return MaterialApp(
+              title: AppConfig.current.appName,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: accountState.themeMode,
+              builder: (context, child) {
+                return DefaultTextStyle(
+                  style: TextStyle(
+                    color: AppColors.of(context).textPrimary,
+                    fontSize: 17,
+                    decoration: TextDecoration.none,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+              home: BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) => switch (state) {
+                  AuthAuthenticated() => const MainShellPage(),
+                  AuthInitial() || AuthLoading() => const _SplashView(),
+                  _ => const AuthPage(),
+                },
+              ),
+            );
           },
         ),
       ),

@@ -105,7 +105,7 @@ class _HistoryPageState extends State<HistoryPage> {
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: colors.line, width: 0.5)),
+          border: Border.all(color: colors.line, width: 0.5),
         ),
         child: SafeArea(
           top: false,
@@ -423,7 +423,7 @@ class _TripRow extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm + 4,
       ),
-      minimumSize: const Size(double.infinity, 68),
+      minimumSize: const Size(AppTouchTarget.min, 68),
       onPressed: onTap,
       child: Row(
         children: [

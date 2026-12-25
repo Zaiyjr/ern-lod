@@ -2,6 +2,9 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
 import 'core/network/mock_http_client.dart';
+import 'features/account/data/repositories/in_memory_account_repository.dart';
+import 'features/account/domain/repositories/account_repository.dart';
+import 'features/account/presentation/bloc/account_bloc.dart';
 import 'features/auth/data/datasources/auth_local_data_source.dart';
 import 'features/auth/data/datasources/auth_remote_data_source.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
@@ -33,6 +36,9 @@ Future<void> initInjection() async {
         remoteDataSource: sl(),
         localDataSource: sl(),
       ));
+  sl.registerLazySingleton<AccountRepository>(
+    () => InMemoryAccountRepository(),
+  );
 
   // Use cases
   sl.registerLazySingleton(() => SignIn(sl()));
@@ -50,5 +56,8 @@ Future<void> initInjection() async {
       checkAuthStatus: sl(),
       signOut: sl(),
     ),
+  );
+  sl.registerFactory(
+    () => AccountBloc(repository: sl()),
   );
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../account/presentation/bloc/account_bloc.dart';
 import '../../domain/entities/ride_category.dart';
 import '../bloc/ride_bloc.dart';
 import '../bloc/ride_event.dart';
@@ -257,26 +258,55 @@ class _ConfirmButton extends StatelessWidget {
     final colors = AppColors.of(context);
     final state = context.watch<RideBloc>().state;
     final category = state is RideSelecting ? state.category : RideCategory.standard;
+    final paymentMethod =
+        AccountBloc.watchData(context)?.paymentMethod ?? 'Cash';
 
-    return SizedBox(
-      height: 52,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colors.brand,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.payments_outlined,
+                size: 16,
+                color: colors.success,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Paying with $paymentMethod',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
-        onPressed: () => context.read<RideBloc>().add(const RideConfirmRequested()),
-        child: Text(
-          'Confirm ride · ₭ ${category.baseFareKip}',
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+        SizedBox(
+          height: 52,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colors.brand,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            onPressed: () =>
+                context.read<RideBloc>().add(const RideConfirmRequested()),
+            child: Text(
+              'Confirm ride · ₭ ${category.baseFareKip}',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
