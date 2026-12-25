@@ -25,32 +25,6 @@ class AccountPage extends StatelessWidget {
     );
   }
 
-  void _pickPaymentMethod(BuildContext context, String current) {
-    final bloc = AccountBloc.maybeOf(context);
-    const options = ['Cash', 'BCEL OnePay', 'Card'];
-    showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Default payment method'),
-        actions: [
-          for (final option in options)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                bloc?.add(AccountPaymentMethodUpdated(option));
-                Navigator.of(sheetContext).pop();
-              },
-              child: Text(option == current ? '$option ✓' : option),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.of(sheetContext).pop(),
-          child: const Text('Cancel'),
-        ),
-      ),
-    );
-  }
-
   void _confirmSignOut(BuildContext context) {
     final authBloc = context.read<AuthBloc>();
     showCupertinoModalPopup<void>(
@@ -96,7 +70,6 @@ class AccountPage extends StatelessWidget {
         : (authUser?.email ?? 'Not signed in');
     final initial = displayName.substring(0, 1).toUpperCase();
 
-    final paymentMethod = accountData?.paymentMethod ?? 'Cash';
     final savedPlacesSummary = accountData == null
         ? 'Home, Work'
         : accountData.savedPlaces.take(2).map((p) => p.label).join(', ');
@@ -214,18 +187,6 @@ class AccountPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Payment section
-                const _SectionHeader(label: 'PAYMENT'),
-                _GroupedCard(
-                  child: _AccountRow(
-                    icon: LucideIcons.banknote,
-                    title: 'Payment method',
-                    trailingText: paymentMethod,
-                    onTap: () => _pickPaymentMethod(context, paymentMethod),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),

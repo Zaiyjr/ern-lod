@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,7 +8,9 @@ import '../../../history/presentation/bloc/history_bloc.dart';
 import '../bloc/ride_bloc.dart';
 import '../bloc/ride_event.dart';
 import '../bloc/ride_state.dart';
+import '../pages/driver_chat_page.dart';
 import '../../domain/entities/ride.dart';
+import 'safety_shield_sheet.dart';
 
 /// Sheet body for every post-request ride phase: matching, assigned,
 /// in progress, plus completed/cancelled summary panels.
@@ -210,15 +213,55 @@ class _DriverBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          headline,
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-            color: colors.textPrimary,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                headline,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: colors.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            InkWell(
+              key: const Key('ride_safety_shield_button'),
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => SafetyShieldSheet.show(context, ride: ride),
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: colors.cardSubtle,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.line, width: 0.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      LucideIcons.shield,
+                      size: 15,
+                      color: colors.textPrimary,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Safety',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
@@ -280,7 +323,7 @@ class _DriverBody extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: colors.accent,
+                  foregroundColor: colors.textPrimary,
                   side: BorderSide(color: colors.lineStrong),
                   backgroundColor: colors.surface.withValues(alpha: 0.65),
                   shape: RoundedRectangleBorder(
@@ -288,9 +331,9 @@ class _DriverBody extends StatelessWidget {
                   ),
                 ),
                 onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Call · simulated contact action'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text('Calling ${driver.name}…'),
+                    duration: const Duration(seconds: 2),
                   ),
                 ),
                 icon: const Icon(LucideIcons.phone, size: 18),
@@ -300,18 +343,21 @@ class _DriverBody extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
+                key: const Key('ride_message_driver_button'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: colors.accent,
+                  foregroundColor: colors.textPrimary,
                   side: BorderSide(color: colors.lineStrong),
                   backgroundColor: colors.surface.withValues(alpha: 0.65),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Message · simulated contact action'),
-                    duration: Duration(seconds: 2),
+                onPressed: () => Navigator.of(context).push(
+                  CupertinoPageRoute<void>(
+                    builder: (_) => DriverChatPage(
+                      driver: driver,
+                      pickup: ride.pickup,
+                    ),
                   ),
                 ),
                 icon: const Icon(LucideIcons.messageCircle, size: 18),
@@ -320,25 +366,27 @@ class _DriverBody extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 52,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: colors.danger,
-              backgroundColor: colors.dangerTint,
-              side: BorderSide(color: colors.dangerTint),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+        if (tracking) ...[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 52,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.danger,
+                backgroundColor: colors.dangerTint,
+                side: BorderSide(color: colors.dangerTint),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: () => _confirmCancel(context),
+              child: const Text(
+                'Cancel ride',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
-            onPressed: () => _confirmCancel(context),
-            child: const Text(
-              'Cancel ride',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
           ),
-        ),
+        ],
       ],
     );
   }

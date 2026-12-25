@@ -84,7 +84,8 @@ void main() {
     expect(find.text('Share · 2 seats'), findsOneWidget);
     expect(find.text('₭ 45000'), findsOneWidget);
 
-    // Confirm CTA in the thumb zone
+    // Confirm CTA in the thumb zone + direct payment note
+    expect(find.text('Pay driver directly · Cash or QR'), findsOneWidget);
     expect(find.text('Confirm ride · ₭ 45000'), findsOneWidget);
   });
 

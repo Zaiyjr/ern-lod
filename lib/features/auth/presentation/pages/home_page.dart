@@ -89,8 +89,6 @@ class _HomePageViewState extends State<_HomePageView> {
     final historyBloc = HistoryBloc.maybeOf(context);
     if (historyBloc == null) return;
     final completed = ride.status == RideStatus.completed;
-    final paymentLabel =
-        AccountBloc.maybeOf(context)?.state.data.paymentMethod ?? 'Cash';
     final tripId = ride.id.isNotEmpty
         ? ride.id
         : 'trip-${DateTime.now().microsecondsSinceEpoch}';
@@ -105,7 +103,7 @@ class _HomePageViewState extends State<_HomePageView> {
           vehicle: _vehicleNameFor(ride.category),
           driverName: ride.driver?.name ?? 'Unassigned',
           plate: ride.driver?.plate ?? '',
-          paymentMethod: paymentLabel,
+          paymentMethod: 'Cash / QR (Direct to driver)',
           fareKip: completed ? ride.fareKip : 0,
           completed: completed,
         ),
