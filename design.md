@@ -1,12 +1,12 @@
-# Lao Pai Design System
+# GoGoDriving Design System
 
-Version 3.0 · Passenger app · iOS native · English-first
+Version 4.0 · Passenger app · iOS native · Liquid Glass + Red Theme · English-first
 
-The authoritative UI source of truth for the Lao Pai passenger app. [BRAND_DIRECTION.md](BRAND_DIRECTION.md) carries the strategy; this document carries the implementation system.
+The authoritative UI source of truth for the **GoGoDriving** passenger app. [BRAND_DIRECTION.md](BRAND_DIRECTION.md) carries the strategy; this document carries the implementation system.
 
 ## Brand foundation
 
-**Lao Pai** helps people move through Laos with confidence. On iOS it should feel native: calm, dependable, and immediately understandable — easy to read in bright daylight and direct when a rider is in a hurry.
+**GoGoDriving** helps people move through Laos with confidence. On iOS it should feel native: calm, dependable, and immediately understandable — easy to read in bright daylight and direct when a rider is in a hurry.
 
 The brand idea is **native confidence**: we follow iOS Human Interface Guidelines exactly, so trust comes from platform-familiar behavior. Personality comes from copy, tone, and one restrained accent — not custom chrome.
 
@@ -87,18 +87,41 @@ Base unit: **8pt**, with 4pt for icon/text pairing. Standards: `4, 8, 12, 16, 20
 - Fixed headers, tab bar, and fixed CTAs always respect safe areas and the home indicator.
 - Content bottom inset when bottom navigation or a fixed CTA is visible so nothing scrolls beneath it.
 
-## Shape and materials
+## Shape, materials & iOS Glassmorphism
+
+**GoGoDriving** uses a **Balanced iOS Liquid Glass** visual language across the entire app, implemented through shared primitives in [app_glass.dart](lib/core/theme/app_glass.dart) (`GlassTier`, `GlassSurface`, `GlassAmbientBackdrop`).
+
+### Balanced Liquid Glass rules
+
+- **Glass surfaces:** Use `GlassSurface` for bottom sheets, tab bar, navigation bars, cards, grouped form inputs, and floating map chips/controls.
+- **Solid Primary CTAs:** Keep primary action buttons **solid Brand Red** (`#FF3B30` light / `#FF453A` dark) with subtle red-tinted elevation so the single primary action always pops clearly above glass chrome.
+- **Non-map ambient depth:** Screens without a map (Auth, History, Account) render a subtle `GlassAmbientBackdrop` (soft Brand Red radial glow over `base`) so glass panels display visible depth in both Light and Dark mode.
+
+### Glass tiers (`GlassTier`)
+
+| Tier | Blur (`sigma`) | Light surface alpha | Dark surface alpha | Light border alpha | Dark border alpha | Usage |
+|---|---:|---:|---:|---:|---:|---|
+| `GlassTier.thin` | 14 | `0.55` | `0.45` | `0.45` | `0.14` | Floating map pills, status chips, map icon controls |
+| `GlassTier.regular` | 22 | `0.72` | `0.62` | `0.55` | `0.16` | Cards, grouped inputs, list sections, secondary buttons |
+| `GlassTier.thick` | 28 | `0.86` | `0.78` | `0.60` | `0.18` | Bottom sheets, frosted tab bar, navigation bar, modals |
+
+### Shape tokens
 
 | Element | Radius | Material |
 |---|---:|---|
-| List card / sheet | 10pt | `cardSurface` on `groupedBackground` |
-| Button | 12pt | Filled or `fillSurface` |
-| Input | 12pt | `fillSurface` |
-| Chip | 8pt | `fillSurface` |
-| Bars / sheets (frosted) | — | iOS blur material (`SystemUltraThinMaterial`-equivalent) |
+| List card / grouped section | 12–16pt | `GlassTier.regular` |
+| Sheet / modal | 24–28pt | `GlassTier.thick` |
+| Button | 12pt | Solid Brand Red (primary) or `GlassTier.regular` (secondary) |
+| Input | 12pt | `GlassTier.regular` |
+| Chip / pill | 24pt (pill) or 8pt | `GlassTier.thin` |
 
-- Use the platform blur/frosted material for the toolbar over maps, compact status chips, and the tab bar.
-- Prefer hairline `separator` strokes over shadows. No pure-black shadows; map cast shadows follow map convention.
+### Accessibility & performance guardrails
+
+- Always verify **≥ 4.5:1 text contrast** over glass surfaces in both Light and Dark mode.
+- **Never nest two `BackdropFilter` layers** directly inside each other; place inner rows/chips as plain tinted fills inside an outer `GlassSurface`.
+- Always use `GlassSurface` from [app_glass.dart](lib/core/theme/app_glass.dart) instead of writing ad-hoc `BackdropFilter` code inside feature widgets.
+- Honor Reduce Transparency / Reduce Motion where supported by falling back to higher-opacity surfaces and skipping ambient pulses.
+- Prefer specular white glass hairlines (`width: 0.8–1.0`) over heavy black drop shadows.
 
 ## Iconography
 

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Ride Booking</string>
+	<string>GoGoDriving</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -67,9 +67,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Ride Booking needs your real-time location to set your pickup spot and show nearby drivers.</string>
+	<string>GoGoDriving needs your real-time location to set your pickup spot and show nearby drivers.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Ride Booking needs your real-time location to track ride pickup accurately.</string>
+	<string>GoGoDriving needs your real-time location to track ride pickup accurately.</string>
 </dict>
 
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
@@ -39,11 +40,21 @@ class _RideBookingAppState extends State<RideBookingApp> {
     return BlocProvider.value(
       value: _authBloc,
       child: MaterialApp(
-        title: 'Ride Booking',
+        title: 'GoGoDriving',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
+        builder: (context, child) {
+          return DefaultTextStyle(
+            style: TextStyle(
+              color: AppColors.of(context).textPrimary,
+              fontSize: 17,
+              decoration: TextDecoration.none,
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) => switch (state) {
             AuthAuthenticated() => const HomePage(),
