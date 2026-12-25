@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -95,7 +96,7 @@ class SavedPlacesPage extends StatelessWidget {
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => _openPlaceEditor(context),
-          child: Icon(CupertinoIcons.add, color: colors.brand, size: 24),
+          child: Icon(LucideIcons.plus, color: colors.brand, size: 22),
         ),
       ),
       child: SafeArea(
@@ -128,7 +129,7 @@ class SavedPlacesPage extends StatelessWidget {
                     ),
                     if (i < places.length - 1)
                       Padding(
-                        padding: const EdgeInsets.only(left: 56),
+                        padding: const EdgeInsets.only(left: 48),
                         child: Container(height: 0.5, color: colors.line),
                       ),
                   ],
@@ -162,9 +163,9 @@ class _SavedPlaceTile extends StatelessWidget {
   final VoidCallback? onDelete;
 
   IconData get _icon => switch (place.id) {
-        'home' => CupertinoIcons.house_fill,
-        'work' => CupertinoIcons.briefcase_fill,
-        _ => CupertinoIcons.placemark_fill,
+        'home' => LucideIcons.house,
+        'work' => LucideIcons.briefcase,
+        _ => LucideIcons.mapPin,
       };
 
   @override
@@ -179,16 +180,8 @@ class _SavedPlaceTile extends StatelessWidget {
       onPressed: onTap,
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: colors.accentTint,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(_icon, size: 17, color: colors.brand),
-          ),
-          const SizedBox(width: AppSpacing.sm + 4),
+          Icon(_icon, size: 19, color: colors.textPrimary),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,15 +212,15 @@ class _SavedPlaceTile extends StatelessWidget {
               minimumSize: const Size(36, 36),
               onPressed: onDelete,
               child: Icon(
-                CupertinoIcons.trash,
-                size: 18,
+                LucideIcons.trash2,
+                size: 17,
                 color: colors.danger,
               ),
             )
           else
             Icon(
-              CupertinoIcons.chevron_forward,
-              size: 15,
+              LucideIcons.chevronRight,
+              size: 16,
               color: colors.textMuted,
             ),
         ],

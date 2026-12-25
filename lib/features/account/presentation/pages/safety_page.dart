@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -94,18 +95,16 @@ class SafetyPage extends StatelessWidget {
               child: Column(
                 children: [
                   _EmergencyRow(
-                    icon: CupertinoIcons.phone_fill,
-                    iconColor: colors.danger,
+                    icon: LucideIcons.phone,
                     title: 'Police emergency',
                     number: '1191',
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 56),
+                    padding: const EdgeInsets.only(left: 48),
                     child: Container(height: 0.5, color: colors.line),
                   ),
                   _EmergencyRow(
-                    icon: CupertinoIcons.heart_fill,
-                    iconColor: colors.brand,
+                    icon: LucideIcons.heartPulse,
                     title: 'Ambulance / Rescue',
                     number: '1195',
                   ),
@@ -160,20 +159,12 @@ class SafetyPage extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: colors.accentTint,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    CupertinoIcons.person_fill,
-                                    size: 17,
-                                    color: colors.brand,
-                                  ),
+                                Icon(
+                                  LucideIcons.userRound,
+                                  size: 19,
+                                  color: colors.textPrimary,
                                 ),
-                                const SizedBox(width: AppSpacing.sm + 4),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -210,8 +201,8 @@ class SafetyPage extends StatelessWidget {
                                     ),
                                   ),
                                   child: Icon(
-                                    CupertinoIcons.trash,
-                                    size: 18,
+                                    LucideIcons.trash2,
+                                    size: 17,
                                     color: colors.danger,
                                   ),
                                 ),
@@ -220,7 +211,7 @@ class SafetyPage extends StatelessWidget {
                           ),
                           if (i < contacts.length - 1)
                             Padding(
-                              padding: const EdgeInsets.only(left: 56),
+                              padding: const EdgeInsets.only(left: 48),
                               child: Container(height: 0.5, color: colors.line),
                             ),
                         ],
@@ -240,7 +231,7 @@ class SafetyPage extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    CupertinoIcons.mail_solid,
+                    LucideIcons.mail,
                     size: 18,
                     color: colors.textSecondary,
                   ),
@@ -286,13 +277,11 @@ class SafetyPage extends StatelessWidget {
 class _EmergencyRow extends StatelessWidget {
   const _EmergencyRow({
     required this.icon,
-    required this.iconColor,
     required this.title,
     required this.number,
   });
 
   final IconData icon;
-  final Color iconColor;
   final String title;
   final String number;
 
@@ -306,16 +295,8 @@ class _EmergencyRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, size: 17, color: iconColor),
-          ),
-          const SizedBox(width: AppSpacing.sm + 4),
+          Icon(icon, size: 19, color: colors.textPrimary),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               title,
@@ -331,7 +312,7 @@ class _EmergencyRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: iconColor,
+              color: colors.brand,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

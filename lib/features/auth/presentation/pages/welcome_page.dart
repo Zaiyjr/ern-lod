@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors, Theme;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -18,17 +19,17 @@ class _OnboardingSlide {
 
 const _slides = <_OnboardingSlide>[
   _OnboardingSlide(
-    icon: CupertinoIcons.car_detailed,
+    icon: LucideIcons.carFront,
     title: 'Fast rides across Laos',
     subtitle: 'Request a tuk-tuk, car, or van in seconds wherever you are.',
   ),
   _OnboardingSlide(
-    icon: CupertinoIcons.tag_fill,
+    icon: LucideIcons.tag,
     title: 'Upfront fares in Kip (₭)',
     subtitle: 'Know your exact fare before you confirm — no surprises.',
   ),
   _OnboardingSlide(
-    icon: CupertinoIcons.location_fill,
+    icon: LucideIcons.mapPin,
     title: 'Live driver tracking',
     subtitle: 'Follow your driver in real time from pickup to drop-off.',
   ),
@@ -142,7 +143,7 @@ class _WelcomePageState extends State<WelcomePage> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
-                                  CupertinoIcons.car_detailed,
+                                  LucideIcons.carFront,
                                   color: Colors.white,
                                   size: 16,
                                 ),

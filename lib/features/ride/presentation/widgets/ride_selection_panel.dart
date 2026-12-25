@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../account/presentation/bloc/account_bloc.dart';
@@ -175,9 +176,9 @@ class _CategoryRow extends StatelessWidget {
   final VoidCallback onTap;
 
   IconData get _icon => switch (category) {
-        RideCategory.standard => Icons.directions_car_rounded,
-        RideCategory.xl => Icons.airport_shuttle_rounded,
-        RideCategory.share => Icons.two_wheeler_rounded,
+        RideCategory.standard => LucideIcons.carFront,
+        RideCategory.xl => LucideIcons.bus,
+        RideCategory.share => LucideIcons.bike,
       };
 
   @override
@@ -196,17 +197,12 @@ class _CategoryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: colors.surface.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: colors.line),
-                ),
-                child: Icon(_icon, color: colors.accent, size: 20),
+              Icon(
+                _icon,
+                color: selected ? colors.brand : colors.textPrimary,
+                size: 22,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,9 +265,9 @@ class _ConfirmButton extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.payments_outlined,
+                LucideIcons.banknote,
                 size: 16,
-                color: colors.success,
+                color: colors.textSecondary,
               ),
               const SizedBox(width: 6),
               Text(

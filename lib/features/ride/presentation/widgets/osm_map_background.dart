@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/services/geocoding_service.dart';
 import '../../../../core/services/location_service.dart';
@@ -455,9 +456,9 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                         ],
                       ),
                       child: const Icon(
-                        Icons.directions_car_filled,
+                        LucideIcons.carFront,
                         color: Colors.white,
-                        size: 18,
+                        size: 17,
                       ),
                     ),
                   ),
@@ -502,9 +503,9 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                                   ],
                                 ),
                                 child: const Icon(
-                                  Icons.location_on_rounded,
+                                  LucideIcons.mapPin,
                                   color: Colors.white,
-                                  size: 22,
+                                  size: 19,
                                 ),
                               ),
                               // Pointed tip toward ground position
@@ -548,12 +549,12 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                     height: 44,
                     child: Icon(
                       _mapType == AppMapType.satellite
-                          ? Icons.satellite_alt_rounded
-                          : Icons.layers_rounded,
+                          ? LucideIcons.satellite
+                          : LucideIcons.layers,
                       color: _mapType == AppMapType.satellite
                           ? AppColors.of(context).accent
                           : AppColors.of(context).textPrimary,
-                      size: 21,
+                      size: 19,
                     ),
                   ),
                 ),
@@ -572,12 +573,12 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                     height: 44,
                     child: Icon(
                       _followUser
-                          ? Icons.my_location_rounded
-                          : Icons.location_searching_rounded,
+                          ? LucideIcons.locateFixed
+                          : LucideIcons.locate,
                       color: _followUser
                           ? AppColors.of(context).accent
                           : AppColors.of(context).textSecondary,
-                      size: 21,
+                      size: 19,
                     ),
                   ),
                 ),

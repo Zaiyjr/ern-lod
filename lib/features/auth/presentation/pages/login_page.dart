@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/demo_account.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -105,9 +106,9 @@ class _LoginPageState extends State<LoginPage> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: const Icon(
-                              CupertinoIcons.car_detailed,
+                              LucideIcons.carFront,
                               color: Colors.white,
-                              size: 28,
+                              size: 26,
                               semanticLabel: 'GoGoDriving logo',
                             ),
                           ),
@@ -203,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                             child: Row(
                               children: [
                                 Icon(
-                                  CupertinoIcons.exclamationmark_circle_fill,
+                                  LucideIcons.circleAlert,
                                   size: 18,
                                   color: colors.danger,
                                 ),
@@ -346,8 +347,8 @@ class _LoginPageState extends State<LoginPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  CupertinoIcons.person_crop_circle,
-                                  size: 18,
+                                  LucideIcons.userRound,
+                                  size: 17,
                                   color: colors.brand,
                                 ),
                                 const SizedBox(width: AppSpacing.xs + 2),

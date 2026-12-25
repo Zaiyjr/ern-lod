@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -155,8 +155,8 @@ class _HomePageViewState extends State<_HomePageView> {
                                     width: 44,
                                     height: 44,
                                     child: Icon(
-                                      Icons.arrow_back_ios_new_rounded,
-                                      size: 18,
+                                      LucideIcons.chevronLeft,
+                                      size: 20,
                                       color: AppColors.of(context).textPrimary,
                                     ),
                                   ),
@@ -176,9 +176,9 @@ class _HomePageViewState extends State<_HomePageView> {
                                     child: Row(
                                       children: [
                                         Icon(
-                                          Icons.place_rounded,
+                                          LucideIcons.mapPin,
                                           color: AppColors.of(context).accent,
-                                          size: 18,
+                                          size: 17,
                                         ),
                                         const SizedBox(width: 8),
                                         Expanded(
@@ -242,8 +242,8 @@ class _HomePageViewState extends State<_HomePageView> {
                                     value: 'signout',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.logout,
-                                            size: 18, color: AppColors.danger),
+                                        Icon(LucideIcons.logOut,
+                                            size: 17, color: AppColors.danger),
                                         SizedBox(width: 10),
                                         Text(
                                           'Sign out',
@@ -447,9 +447,9 @@ class _IdleSheetBody extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  CupertinoIcons.search,
+                  LucideIcons.search,
                   color: colors.brand,
-                  size: 20,
+                  size: 19,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -473,7 +473,7 @@ class _IdleSheetBody extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        CupertinoIcons.clock_fill,
+                        LucideIcons.clock,
                         size: 14,
                         color: colors.textPrimary,
                       ),
@@ -488,8 +488,8 @@ class _IdleSheetBody extends StatelessWidget {
                       ),
                       const SizedBox(width: 3),
                       Icon(
-                        CupertinoIcons.chevron_down,
-                        size: 12,
+                        LucideIcons.chevronDown,
+                        size: 13,
                         color: colors.textSecondary,
                       ),
                     ],
@@ -505,10 +505,10 @@ class _IdleSheetBody extends StatelessWidget {
         for (var i = 0; i < visiblePlaces.length; i++) ...[
           _SavedPlaceRow(
             icon: visiblePlaces[i].id == 'work'
-                ? CupertinoIcons.briefcase_fill
+                ? LucideIcons.briefcase
                 : visiblePlaces[i].id == 'home'
-                    ? CupertinoIcons.house_fill
-                    : CupertinoIcons.placemark_fill,
+                    ? LucideIcons.house
+                    : LucideIcons.mapPin,
             title: visiblePlaces[i].label,
             subtitle:
                 '${visiblePlaces[i].address} · ${visiblePlaces[i].etaMinutes} min',
@@ -516,7 +516,7 @@ class _IdleSheetBody extends StatelessWidget {
           ),
           if (i < visiblePlaces.length - 1)
             Padding(
-              padding: const EdgeInsets.only(left: 52),
+              padding: const EdgeInsets.only(left: 34),
               child: Container(height: 0.5, color: colors.line),
             ),
         ],
@@ -550,20 +550,12 @@ class _SavedPlaceRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.cardSubtle,
-                ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: colors.textPrimary,
-                ),
+              Icon(
+                icon,
+                size: 20,
+                color: colors.textPrimary,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,8 +581,8 @@ class _SavedPlaceRow extends StatelessWidget {
                 ),
               ),
               Icon(
-                CupertinoIcons.chevron_forward,
-                size: 16,
+                LucideIcons.chevronRight,
+                size: 17,
                 color: colors.textMuted,
               ),
             ],

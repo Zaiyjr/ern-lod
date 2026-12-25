@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/config/app_flavor.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -187,11 +188,11 @@ class AccountPage extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              CupertinoIcons.star_fill,
+                              LucideIcons.star,
                               size: 13,
-                              color: colors.warning,
+                              color: colors.textSecondary,
                             ),
-                            const SizedBox(width: 3),
+                            const SizedBox(width: 4),
                             Text(
                               '5.0',
                               style: TextStyle(
@@ -205,8 +206,8 @@ class AccountPage extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Icon(
-                              CupertinoIcons.chevron_forward,
-                              size: 15,
+                              LucideIcons.chevronRight,
+                              size: 16,
                               color: colors.textMuted,
                             ),
                           ],
@@ -221,8 +222,7 @@ class AccountPage extends StatelessWidget {
                 const _SectionHeader(label: 'PAYMENT'),
                 _GroupedCard(
                   child: _AccountRow(
-                    icon: CupertinoIcons.money_dollar_circle,
-                    iconColor: colors.success,
+                    icon: LucideIcons.banknote,
                     title: 'Payment method',
                     trailingText: paymentMethod,
                     onTap: () => _pickPaymentMethod(context, paymentMethod),
@@ -236,24 +236,21 @@ class AccountPage extends StatelessWidget {
                   child: Column(
                     children: [
                       _AccountRow(
-                        icon: CupertinoIcons.bookmark_fill,
-                        iconColor: colors.brand,
+                        icon: LucideIcons.bookmark,
                         title: 'Saved places',
                         trailingText: savedPlacesSummary,
                         onTap: () => _push(context, const SavedPlacesPage()),
                       ),
                       _rowDivider(colors),
                       _AccountRow(
-                        icon: CupertinoIcons.gear_solid,
-                        iconColor: colors.textSecondary,
+                        icon: LucideIcons.settings,
                         title: 'Settings',
                         trailingText: '$appearanceLabel · $languageLabel',
                         onTap: () => _push(context, const SettingsPage()),
                       ),
                       _rowDivider(colors),
                       _AccountRow(
-                        icon: CupertinoIcons.shield_fill,
-                        iconColor: colors.warning,
+                        icon: LucideIcons.shield,
                         title: 'Help & safety',
                         onTap: () => _push(context, const SafetyPage()),
                       ),
@@ -276,20 +273,12 @@ class AccountPage extends StatelessWidget {
                     onPressed: () => _confirmSignOut(context),
                     child: Row(
                       children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: colors.dangerTint,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            CupertinoIcons.square_arrow_right,
-                            size: 17,
-                            color: colors.danger,
-                          ),
+                        Icon(
+                          LucideIcons.logOut,
+                          size: 19,
+                          color: colors.danger,
                         ),
-                        const SizedBox(width: AppSpacing.sm + 4),
+                        const SizedBox(width: 12),
                         Text(
                           'Sign out',
                           style: TextStyle(
@@ -321,7 +310,7 @@ class AccountPage extends StatelessWidget {
 
   Widget _rowDivider(AppColorPalette colors) {
     return Padding(
-      padding: const EdgeInsets.only(left: 58),
+      padding: const EdgeInsets.only(left: 48),
       child: Container(height: 0.5, color: colors.line),
     );
   }
@@ -375,14 +364,12 @@ class _GroupedCard extends StatelessWidget {
 class _AccountRow extends StatelessWidget {
   const _AccountRow({
     required this.icon,
-    required this.iconColor,
     required this.title,
     this.trailingText,
     this.onTap,
   });
 
   final IconData icon;
-  final Color iconColor;
   final String title;
   final String? trailingText;
   final VoidCallback? onTap;
@@ -397,20 +384,12 @@ class _AccountRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              size: 17,
-              color: iconColor,
-            ),
+          Icon(
+            icon,
+            size: 19,
+            color: colors.textPrimary,
           ),
-          const SizedBox(width: AppSpacing.sm + 4),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               title,
@@ -437,8 +416,8 @@ class _AccountRow extends StatelessWidget {
           ],
           if (onTap != null)
             Icon(
-              CupertinoIcons.chevron_forward,
-              size: 15,
+              LucideIcons.chevronRight,
+              size: 16,
               color: colors.textMuted,
             ),
         ],
