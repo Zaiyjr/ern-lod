@@ -81,10 +81,6 @@ class _HomePageViewState extends State<_HomePageView> {
         );
   }
 
-  void _showNotificationNotice() {
-    // Keep prior behavior: notices are not wired in this slice.
-  }
-
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthBloc>().state;
@@ -128,8 +124,9 @@ class _HomePageViewState extends State<_HomePageView> {
               ),
             ),
 
-            // 2. Safe Area floating UI elements
+            // 2. Top floating bar + anchored bottom sheet (Grab / Bolt layout)
             SafeArea(
+              bottom: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -282,7 +279,7 @@ class _HomePageViewState extends State<_HomePageView> {
                               ),
                               const SizedBox(width: 10),
 
-                              // Live Pickup Pill (Apple Maps / iOS 26 style)
+                              // Live Pickup Pill (clean single cue)
                               Expanded(
                                 child: GlassSurface(
                                   tier: GlassTier.thin,
@@ -306,8 +303,7 @@ class _HomePageViewState extends State<_HomePageView> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            _pickupAddress ??
-                                                'Locating your pickup address…',
+                                            _pickupAddress ?? 'Patuxai Blvd',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -323,42 +319,7 @@ class _HomePageViewState extends State<_HomePageView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
-
-                              // Notification bell with badge dot
-                              InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: _showNotificationNotice,
-                                child: GlassSurface(
-                                  tier: GlassTier.thin,
-                                  borderRadius: BorderRadius.circular(16),
-                                  showShadow: true,
-                                  child: SizedBox(
-                                    width: 44,
-                                    height: 44,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.notifications_none,
-                                          color:
-                                              AppColors.of(context).textPrimary,
-                                          size: 22,
-                                        ),
-                                        Positioned(
-                                          top: 10,
-                                          right: 10,
-                                          child: CircleAvatar(
-                                            radius: 4,
-                                            backgroundColor:
-                                                AppColors.of(context).warning,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              const SizedBox(width: 44),
                             ],
                           ),
                         );
@@ -371,48 +332,74 @@ class _HomePageViewState extends State<_HomePageView> {
 
                   const Spacer(),
 
-                  // 3. Floating Liquid Glass Sheet Card (10pt above Tab Bar)
-                  GlassSurface(
-                    tier: GlassTier.thick,
-                    borderRadius: BorderRadius.circular(26),
-                    showShadow: true,
-                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 74),
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // iOS HIG grabber handle pill
-                        Center(
-                          child: Container(
-                            width: 36,
-                            height: 4,
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: AppColors.of(context).lineStrong,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
+                  // 3. Anchored crisp bottom sheet flush above native tab bar
+                  Builder(
+                    builder: (context) {
+                      final colors = AppColors.of(context);
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
+                      final bottomInset = MediaQuery.paddingOf(context).bottom;
+                      return Container(
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          10,
+                          20,
+                          64 + bottomInset,
                         ),
-                        BlocBuilder<RideBloc, RideState>(
-                          builder: (context, state) => AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: KeyedSubtree(
-                              key: ValueKey(state.runtimeType),
-                              child: switch (state) {
-                                RideSelecting() =>
-                                  RideSelectionPanel(state: state),
-                                RideIdle() => _IdleSheetBody(
-                                    pickupAddress: _pickupAddress,
-                                    onSelectDestination: (dest) =>
-                                        _selectDestination(context, dest),
-                                  ),
-                                _ => RideTrackingPanel(state: state),
-                              },
-                            ),
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(24),
                           ),
+                          border: Border(
+                            top: BorderSide(color: colors.line, width: 0.5),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.36 : 0.08,
+                              ),
+                              blurRadius: 20,
+                              offset: const Offset(0, -4),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // iOS HIG grabber handle
+                            Center(
+                              child: Container(
+                                width: 36,
+                                height: 4,
+                                margin: const EdgeInsets.only(bottom: 14),
+                                decoration: BoxDecoration(
+                                  color: colors.lineStrong,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ),
+                            BlocBuilder<RideBloc, RideState>(
+                              builder: (context, state) => AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                child: KeyedSubtree(
+                                  key: ValueKey(state.runtimeType),
+                                  child: switch (state) {
+                                    RideSelecting() =>
+                                      RideSelectionPanel(state: state),
+                                    RideIdle() => _IdleSheetBody(
+                                        onSelectDestination: (dest) =>
+                                            _selectDestination(context, dest),
+                                      ),
+                                    _ => RideTrackingPanel(state: state),
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -424,16 +411,12 @@ class _HomePageViewState extends State<_HomePageView> {
   }
 }
 
-/// Idle sheet body: greeting, saved places, and the drivers note.
+/// Grab / Bolt idle sheet body: one prominent "Where to?" pill with a "Now"
+/// chip and exactly two clean saved-place rows. No redundant CTA on idle.
 class _IdleSheetBody extends StatelessWidget {
   const _IdleSheetBody({
-    this.pickupAddress,
     required this.onSelectDestination,
   });
-
-  /// Reverse-geocoded address of the rider's GPS position, or null while
-  /// the lookup has not resolved yet.
-  final String? pickupAddress;
 
   final void Function(String destination) onSelectDestination;
 
@@ -445,17 +428,16 @@ class _IdleSheetBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Search pill inside the floating glass sheet
+        // Prominent "Where to?" search pill + "Now ▾" chip
         InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: () => onSelectDestination('Maple St 24'),
           child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: 52,
+            padding: const EdgeInsets.only(left: 14, right: 8),
             decoration: BoxDecoration(
-              color: colors.cardSubtle.withValues(alpha: 0.55),
+              color: colors.cardSubtle,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: colors.line),
             ),
             child: Row(
               children: [
@@ -465,109 +447,88 @@ class _IdleSheetBody extends StatelessWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  'Where to?',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: colors.textSecondary,
+                Expanded(
+                  child: Text(
+                    'Where to?',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+                Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.clock_fill,
+                        size: 14,
+                        color: colors.textPrimary,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        'Now',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      Icon(
+                        CupertinoIcons.chevron_down,
+                        size: 12,
+                        color: colors.textSecondary,
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
 
-        // Horizontal quick-destination chips (Home · Work · Airport)
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _QuickPlaceChip(
-                icon: CupertinoIcons.house_fill,
-                title: 'Home',
-                eta: '12 min',
-                onTap: () => onSelectDestination('Maple St 24'),
-              ),
-              const SizedBox(width: 8),
-              _QuickPlaceChip(
-                icon: CupertinoIcons.briefcase_fill,
-                title: 'Work',
-                eta: '24 min',
-                onTap: () => onSelectDestination('3rd Ave 88'),
-              ),
-              const SizedBox(width: 8),
-              _QuickPlaceChip(
-                icon: CupertinoIcons.airplane,
-                title: 'Airport',
-                eta: '18 min',
-                onTap: () => onSelectDestination('Wattay Airport'),
-              ),
-            ],
-          ),
+        // Exactly two clean hairline-separated saved places rows
+        _SavedPlaceRow(
+          icon: CupertinoIcons.house_fill,
+          title: 'Home',
+          subtitle: 'Maple St 24 · 12 min',
+          onTap: () => onSelectDestination('Maple St 24'),
         ),
-        const SizedBox(height: 14),
-
-        // Primary CTA button (50pt, Solid Brand Red)
-        SizedBox(
-          height: 50,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.brand,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            onPressed: () => onSelectDestination('Riverside Park'),
-            child: const Text(
-              'Set pickup location',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-          ),
+        Padding(
+          padding: const EdgeInsets.only(left: 52),
+          child: Container(height: 0.5, color: colors.line),
         ),
-        const SizedBox(height: 10),
-
-        // Compact drivers status note
-        Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                CupertinoIcons.checkmark_circle_fill,
-                color: colors.success,
-                size: 14,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '4 drivers near Riverside Park',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: colors.textSecondary,
-                ),
-              ),
-            ],
-          ),
+        _SavedPlaceRow(
+          icon: CupertinoIcons.briefcase_fill,
+          title: 'Work',
+          subtitle: '3rd Ave 88 · 24 min',
+          onTap: () => onSelectDestination('3rd Ave 88'),
         ),
       ],
     );
   }
 }
 
-class _QuickPlaceChip extends StatelessWidget {
-  const _QuickPlaceChip({
+class _SavedPlaceRow extends StatelessWidget {
+  const _SavedPlaceRow({
     required this.icon,
     required this.title,
-    required this.eta,
+    required this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String eta;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -575,41 +536,58 @@ class _QuickPlaceChip extends StatelessWidget {
     final colors = AppColors.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: colors.surface.withValues(alpha: 0.65),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: colors.line),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: colors.brand,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
+      borderRadius: BorderRadius.circular(12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.cardSubtle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: colors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              '· $eta',
-              style: TextStyle(
-                fontSize: 12.5,
-                color: colors.textSecondary,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 16,
+                color: colors.textMuted,
+              ),
+            ],
+          ),
         ),
       ),
     );

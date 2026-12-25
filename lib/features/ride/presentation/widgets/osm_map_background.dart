@@ -530,7 +530,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
         // Apple Maps-style single Floating Glass Pill (Layer + Recenter GPS)
         Positioned(
           right: 16,
-          bottom: widget.destinationPoint != null ? 420 : 340,
+          bottom: widget.destinationPoint != null ? 390 : 285,
           child: GlassSurface(
             tier: GlassTier.thin,
             borderRadius: BorderRadius.circular(18),

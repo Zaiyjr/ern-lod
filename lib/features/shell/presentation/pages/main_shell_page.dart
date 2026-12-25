@@ -8,8 +8,8 @@ import '../../../auth/presentation/pages/home_page.dart';
 import '../../../history/presentation/pages/history_page.dart';
 import '../../../ride/presentation/bloc/ride_bloc.dart';
 
-/// Authenticated 3-tab app shell (Home, History, Account) with a floating
-/// frosted iOS Liquid Glass tab bar (`design.md` v4.0).
+/// Authenticated 3-tab app shell (Home, History, Account) with an anchored
+/// native iOS frosted bottom tab bar (`design.md` v4.0, Grab/Bolt clarity).
 class MainShellPage extends StatefulWidget {
   const MainShellPage({super.key, this.rideBloc});
 
@@ -31,6 +31,8 @@ class _MainShellPageState extends State<MainShellPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
     return Stack(
       children: [
         IndexedStack(
@@ -41,52 +43,45 @@ class _MainShellPageState extends State<MainShellPage> {
             const AccountPage(),
           ],
         ),
-        // Floating frosted iOS glass tab bar
+        // Anchored native iOS frosted tab bar flush to bottom edge
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: SafeArea(
-            top: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: GlassSurface(
-                  tier: GlassTier.thick,
-                  showShadow: true,
-                  margin: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    0,
-                    AppSpacing.md,
-                    AppSpacing.sm,
-                  ),
-                  borderRadius: BorderRadius.circular(28),
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    children: [
-                      _TabBarItem(
-                        label: 'Home',
-                        icon: CupertinoIcons.map,
-                        activeIcon: CupertinoIcons.map_fill,
-                        selected: _selectedIndex == 0,
-                        onTap: () => _selectTab(0),
-                      ),
-                      _TabBarItem(
-                        label: 'History',
-                        icon: CupertinoIcons.clock,
-                        activeIcon: CupertinoIcons.clock_fill,
-                        selected: _selectedIndex == 1,
-                        onTap: () => _selectTab(1),
-                      ),
-                      _TabBarItem(
-                        label: 'Account',
-                        icon: CupertinoIcons.person_crop_circle,
-                        activeIcon: CupertinoIcons.person_crop_circle_fill,
-                        selected: _selectedIndex == 2,
-                        onTap: () => _selectTab(2),
-                      ),
-                    ],
-                  ),
+          child: GlassSurface(
+            tier: GlassTier.thick,
+            borderRadius: BorderRadius.zero,
+            border: Border(
+              top: BorderSide(color: colors.line, width: 0.5),
+            ),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 52,
+                child: Row(
+                  children: [
+                    _TabBarItem(
+                      label: 'Home',
+                      icon: CupertinoIcons.map,
+                      activeIcon: CupertinoIcons.map_fill,
+                      selected: _selectedIndex == 0,
+                      onTap: () => _selectTab(0),
+                    ),
+                    _TabBarItem(
+                      label: 'History',
+                      icon: CupertinoIcons.clock,
+                      activeIcon: CupertinoIcons.clock_fill,
+                      selected: _selectedIndex == 1,
+                      onTap: () => _selectTab(1),
+                    ),
+                    _TabBarItem(
+                      label: 'Account',
+                      icon: CupertinoIcons.person_crop_circle,
+                      activeIcon: CupertinoIcons.person_crop_circle_fill,
+                      selected: _selectedIndex == 2,
+                      onTap: () => _selectTab(2),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -120,35 +115,26 @@ class _TabBarItem extends StatelessWidget {
     return Expanded(
       child: CupertinoButton(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(AppTouchTarget.min, 50),
+        minimumSize: const Size(AppTouchTarget.min, 52),
         onPressed: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          height: 50,
-          decoration: BoxDecoration(
-            color: selected ? colors.accentTint : null,
-            borderRadius: BorderRadius.circular(23),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                selected ? activeIcon : icon,
-                size: 22,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              selected ? activeIcon : icon,
+              size: 22,
+              color: fg,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: fg,
               ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: fg,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
