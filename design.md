@@ -1,6 +1,6 @@
 # Lao Pai Design System
 
-Version 2.0 · Passenger app · iOS native · English-first
+Version 3.0 · Passenger app · iOS native · English-first
 
 The authoritative UI source of truth for the Lao Pai passenger app. [BRAND_DIRECTION.md](BRAND_DIRECTION.md) carries the strategy; this document carries the implementation system.
 
@@ -20,29 +20,34 @@ The brand idea is **native confidence**: we follow iOS Human Interface Guideline
 
 ## Color
 
-Semantic system colors only. Reference them through defined tokens; never use raw color literals inside feature widgets. All tokens resolve automatically for light and dark mode.
+Semantic system colors with a **Vibrant iOS Red** brand accent and **Pure iOS Neutral** surfaces. Reference them through defined tokens (`AppColors` / `AppColors.of(context)`); never use raw color literals inside feature widgets. All tokens resolve automatically for light and dark mode via `ThemeMode.system`.
 
-| Token | Cupertino system color | Light reference | Usage |
+| Token | Light | Dark | Usage |
 |---|---|---|---|
-| `tint` | `systemBlue` | `#007AFF` | Primary buttons, active tab, links, progress |
-| `success` | `systemGreen` | `#34C759` | Confirmed, driver assigned, completed |
-| `attention` | `systemOrange` | `#FF9500` | Matching, fare highlight, time-sensitive status |
-| `danger` | `systemRed` | `#FF3B30` | Cancel ride, destructive, errors |
-| `background` | `systemBackground` | `#FFFFFF` | Map-adjacent pages, sheets |
-| `groupedBackground` | `systemGroupedBackground` | `#F2F2F7` | History, Account full-page canvas |
-| `cardSurface` | `secondarySystemGroupedBackground` | `#FFFFFF` | Grouped list cards |
-| `fillSurface` | `tertiarySystemFill` | `rgba(118,118,128,0.12)` | Secondary buttons, chips, icon tiles |
-| `textPrimary` | `label` | system | Titles, body |
-| `textSecondary` | `secondaryLabel` | system | Metadata, captions |
-| `textTertiary` | `tertiaryLabel` | system | Placeholders, footnotes |
-| `separator` | `separator` | system | Hairlines (0.5pt), inactive outlines |
+| `brand` / `accent` (`tint`) | `#FF3B30` | `#FF453A` | Primary CTA, active tab, links, progress, route polyline, destination pin |
+| `accentSoft` | `#FF5247` | `#FF6961` | Hover / soft highlight variant of brand red |
+| `accentTint` | `#FFF1F0` | `rgba(255,69,58,0.16)` | Subtle tinted surface for active chips/selections |
+| `tint` (overlay) | `rgba(255,59,48,0.10)` | `rgba(255,69,58,0.16)` | Subtle wash / pressed tint |
+| `danger` | `#C81E1E` | `#FF6961` | Cancel ride, destructive actions, errors (paired with `dangerTint` + icon) |
+| `dangerTint` | `#FEF2F2` | `rgba(255,105,97,0.16)` | Soft background for destructive / error surfaces |
+| `success` | `#34C759` | `#30D158` | Confirmed, driver assigned, completed, pickup/rider GPS marker |
+| `warning` / `attention` | `#FF9500` | `#FF9F0A` | Matching, fare highlight, time-sensitive status |
+| `base` (`groupedBackground`) | `#F2F2F7` | `#000000` | History, Account full-page canvas |
+| `surface` / `sheet` (`background`) | `#FFFFFF` | `#1C1C1E` | Map-adjacent pages, sheets, grouped list cards |
+| `cardSubtle` (`fillSurface`) | `#E5E5EA` | `#2C2C2E` | Secondary buttons, chips, input fills, icon tiles |
+| `textPrimary` | `#000000` | `#FFFFFF` | Titles, body |
+| `textSecondary` | `#6C6C70` | `#AEAEB2` | Metadata, captions |
+| `textMuted` (`textTertiary`) | `#AEAEB2` | `#636366` | Placeholders, footnotes |
+| `line` (`separator`) | `rgba(0,0,0,0.08)` | `rgba(255,255,255,0.12)` | Hairlines (0.5pt), inactive outlines |
+| `lineStrong` | `rgba(0,0,0,0.15)` | `rgba(255,255,255,0.22)` | Stronger dividers, focused/outlined controls |
 
 ### Usage rules
 
-- One accent only: `tint`. Green, orange, and red carry meaning — they are never decorative.
+- **Brand Red vs Danger:** Brand Red (`#FF3B30` / `#FF453A`) is reserved for **filled** Primary CTAs, active tabs, and positive forward actions. Destructive/error states (`danger`: `#C81E1E` / `#FF6961`) must be visually separated using a darker red (light mode) or softer red (dark mode), paired with `dangerTint` background or plain destructive text + an icon — never a filled Brand Red button.
+- Green and orange carry meaning — they are never decorative.
 - Status is never color alone: pair with an icon or text label.
-- Dark mode is first-class; because tokens are semantic, it comes for free. Never hard-code light values.
-- Map chrome (pins, route, shadows) may use map-native styling; the surrounding UI still uses tokens.
+- Dark mode is first-class (`ThemeMode.system`). Prefer `AppColors.of(context)` in new and updated widgets so both modes stay sharp.
+- **Map colors (OSM):** Route polyline uses Brand Red (`#FF3B30`), pickup / rider GPS marker uses Success Green (`#34C759`), and dropoff/destination pin uses Brand Red (`#FF3B30`). Nearby driver markers use high-contrast `textPrimary` so they do not clash with the destination pin.
 
 ## Typography
 
@@ -88,6 +93,7 @@ Base unit: **8pt**, with 4pt for icon/text pairing. Standards: `4, 8, 12, 16, 20
 |---|---:|---|
 | List card / sheet | 10pt | `cardSurface` on `groupedBackground` |
 | Button | 12pt | Filled or `fillSurface` |
+| Input | 12pt | `fillSurface` |
 | Chip | 8pt | `fillSurface` |
 | Bars / sheets (frosted) | — | iOS blur material (`SystemUltraThinMaterial`-equivalent) |
 

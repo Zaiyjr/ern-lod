@@ -41,7 +41,9 @@ class _RideBookingAppState extends State<RideBookingApp> {
       child: MaterialApp(
         title: 'Ride Booking',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
         home: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) => switch (state) {
             AuthAuthenticated() => const HomePage(),

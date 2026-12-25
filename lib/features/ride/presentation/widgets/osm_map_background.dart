@@ -384,13 +384,13 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Ambient pulsing wave
+                      // Ambient pulsing wave (pickup / rider GPS = green)
                       Container(
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.accent.withAlpha(45),
+                          color: AppColors.success.withAlpha(45),
                         ),
                       ),
                       // Core crisp marker
@@ -401,7 +401,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                           shape: BoxShape.circle,
                           color: Colors.white,
                           border: Border.all(
-                            color: AppColors.accent,
+                            color: AppColors.success,
                             width: 3.5,
                           ),
                           boxShadow: const [
@@ -425,7 +425,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                     height: 34,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppColors.brand,
+                        color: AppColors.textPrimary,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: Colors.white,
