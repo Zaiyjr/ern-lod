@@ -125,8 +125,11 @@ Base unit: **8pt**, with 4pt for icon/text pairing. Standards: `4, 8, 12, 16, 20
 
 ## Iconography
 
-- Outline SF-Symbols-style icons: 20pt inside rows, 24pt for standalone bar/CTA controls.
-- Map to the Cupertino icon set in Flutter (`cupertino_icons`); match glyph visual weight across the app.
+- **Single unified icon library:** `lucide_icons_flutter` (`LucideIcons`) across 100% of the app (1.75–2px crisp geometric outline strokes). Never mix `Icons.*` (Material) and `CupertinoIcons.*` inside screens.
+- **Monochrome hierarchy (Uber / Bolt anti-slop rule):**
+  - Default list & control icons: `20pt` inside rows, `22pt` in bars/controls, colored directly in `textPrimary` or `textSecondary` — **never** wrap row icons in pastel colored background boxes.
+  - Brand Red (`brand` / `accent`) is reserved strictly for the **Active Tab** (paired with a compact active indicator), the primary destination/search cue, and map destination pins.
+  - Destructive Red (`danger`) is reserved strictly for `Sign out` and `Delete account`.
 - Icon-only controls need an accessible label and a 44pt target.
 - Never use emoji as navigation, account, or system icons.
 

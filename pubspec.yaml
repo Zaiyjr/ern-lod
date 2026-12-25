@@ -19,6 +19,7 @@ dependencies:
   http: ^1.6.0
   intl: ^0.20.3
   latlong2: ^0.10.1
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:

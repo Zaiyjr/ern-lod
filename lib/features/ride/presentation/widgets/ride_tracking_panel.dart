@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/ride_bloc.dart';
@@ -96,9 +97,9 @@ class _MatchingBody extends StatelessWidget {
         Row(
           children: [
             Icon(
-              Icons.search_rounded,
-              size: 18,
-              color: colors.accent,
+              LucideIcons.search,
+              size: 17,
+              color: colors.textSecondary,
             ),
             const SizedBox(width: 8),
             Text(
@@ -291,7 +292,7 @@ class _DriverBody extends StatelessWidget {
                     duration: Duration(seconds: 2),
                   ),
                 ),
-                icon: const Icon(Icons.call_rounded, size: 20),
+                icon: const Icon(LucideIcons.phone, size: 18),
                 label: const Text('Call'),
               ),
             ),
@@ -312,7 +313,7 @@ class _DriverBody extends StatelessWidget {
                     duration: Duration(seconds: 2),
                   ),
                 ),
-                icon: const Icon(Icons.chat_bubble_rounded, size: 20),
+                icon: const Icon(LucideIcons.messageCircle, size: 18),
                 label: const Text('Message'),
               ),
             ),
@@ -439,9 +440,9 @@ class _SummaryBody extends StatelessWidget {
         Row(
           children: [
             Icon(
-              completed ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+              completed ? LucideIcons.circleCheck : LucideIcons.info,
               color: completed ? colors.success : colors.warning,
-              size: 24,
+              size: 22,
             ),
             const SizedBox(width: 10),
             Text(

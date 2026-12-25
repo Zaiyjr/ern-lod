@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -371,7 +372,7 @@ class _HistoryPageState extends State<HistoryPage> {
                           ),
                           if (i < trips.length - 1)
                             Padding(
-                              padding: const EdgeInsets.only(left: 56),
+                              padding: const EdgeInsets.only(left: 48),
                               child: Container(
                                 height: 0.5,
                                 color: colors.line,
@@ -427,20 +428,12 @@ class _TripRow extends StatelessWidget {
       onPressed: onTap,
       child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: colors.cardSubtle,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              CupertinoIcons.car_detailed,
-              size: 17,
-              color: colors.textPrimary,
-            ),
+          Icon(
+            LucideIcons.carFront,
+            size: 20,
+            color: colors.textPrimary,
           ),
-          const SizedBox(width: AppSpacing.sm + 4),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,8 +479,8 @@ class _TripRow extends StatelessWidget {
                     const SizedBox(width: 6),
                     Icon(
                       trip.completed
-                          ? CupertinoIcons.checkmark_circle_fill
-                          : CupertinoIcons.xmark_circle_fill,
+                          ? LucideIcons.circleCheck
+                          : LucideIcons.circleX,
                       size: 13,
                       color: statusColor,
                     ),
@@ -517,8 +510,8 @@ class _TripRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           Icon(
-            CupertinoIcons.chevron_forward,
-            size: 15,
+            LucideIcons.chevronRight,
+            size: 16,
             color: colors.textMuted,
           ),
         ],
@@ -565,8 +558,8 @@ class _EmptyHistoryState extends StatelessWidget {
               color: colors.cardSubtle,
             ),
             child: Icon(
-              CupertinoIcons.clock,
-              size: 26,
+              LucideIcons.clock,
+              size: 24,
               color: colors.textSecondary,
             ),
           ),
@@ -636,8 +629,8 @@ class _StatusBadge extends StatelessWidget {
         children: [
           Icon(
             completed
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.xmark_circle_fill,
+                ? LucideIcons.circleCheck
+                : LucideIcons.circleX,
             size: 13,
             color: fg,
           ),

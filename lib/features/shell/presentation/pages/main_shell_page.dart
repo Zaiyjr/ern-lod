@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_glass.dart';
@@ -65,22 +66,19 @@ class _MainShellPageState extends State<MainShellPage> {
                   children: [
                     _TabBarItem(
                       label: 'Home',
-                      icon: CupertinoIcons.map,
-                      activeIcon: CupertinoIcons.map_fill,
+                      icon: LucideIcons.map,
                       selected: _selectedIndex == 0,
                       onTap: () => _selectTab(0),
                     ),
                     _TabBarItem(
                       label: 'History',
-                      icon: CupertinoIcons.clock,
-                      activeIcon: CupertinoIcons.clock_fill,
+                      icon: LucideIcons.clock,
                       selected: _selectedIndex == 1,
                       onTap: () => _selectTab(1),
                     ),
                     _TabBarItem(
                       label: 'Account',
-                      icon: CupertinoIcons.person_crop_circle,
-                      activeIcon: CupertinoIcons.person_crop_circle_fill,
+                      icon: LucideIcons.userRound,
                       selected: _selectedIndex == 2,
                       onTap: () => _selectTab(2),
                     ),
@@ -99,14 +97,12 @@ class _TabBarItem extends StatelessWidget {
   const _TabBarItem({
     required this.label,
     required this.icon,
-    required this.activeIcon,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
   final IconData icon;
-  final IconData activeIcon;
   final bool selected;
   final VoidCallback onTap;
 
@@ -123,9 +119,19 @@ class _TabBarItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: selected ? 18 : 0,
+              height: 2.5,
+              margin: const EdgeInsets.only(bottom: 3),
+              decoration: BoxDecoration(
+                color: selected ? colors.brand : null,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             Icon(
-              selected ? activeIcon : icon,
-              size: 22,
+              icon,
+              size: 21,
               color: fg,
             ),
             const SizedBox(height: 2),
@@ -133,7 +139,7 @@ class _TabBarItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: fg,
               ),
             ),

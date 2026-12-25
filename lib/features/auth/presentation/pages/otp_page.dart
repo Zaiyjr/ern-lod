@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/demo_account.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -70,8 +71,8 @@ class _OtpPageState extends State<OtpPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                CupertinoIcons.back,
-                size: 22,
+                LucideIcons.chevronLeft,
+                size: 21,
                 color: colors.brand,
               ),
               Text(
@@ -195,7 +196,7 @@ class _OtpPageState extends State<OtpPage> {
                             child: Row(
                               children: [
                                 Icon(
-                                  CupertinoIcons.exclamationmark_circle_fill,
+                                  LucideIcons.circleAlert,
                                   size: 18,
                                   color: colors.danger,
                                 ),

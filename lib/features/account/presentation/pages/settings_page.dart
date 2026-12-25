@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -195,8 +196,8 @@ class SettingsPage extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Icon(
-                          CupertinoIcons.chevron_forward,
-                          size: 15,
+                          LucideIcons.chevronRight,
+                          size: 16,
                           color: colors.textMuted,
                         ),
                       ],
@@ -269,8 +270,8 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ),
                         Icon(
-                          CupertinoIcons.chevron_forward,
-                          size: 15,
+                          LucideIcons.chevronRight,
+                          size: 16,
                           color: colors.textMuted,
                         ),
                       ],
@@ -304,8 +305,8 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ),
                         Icon(
-                          CupertinoIcons.chevron_forward,
-                          size: 15,
+                          LucideIcons.chevronRight,
+                          size: 16,
                           color: colors.textMuted,
                         ),
                       ],
@@ -333,7 +334,7 @@ class SettingsPage extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      CupertinoIcons.trash,
+                      LucideIcons.trash2,
                       size: 18,
                       color: colors.danger,
                     ),
