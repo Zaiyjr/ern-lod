@@ -5,7 +5,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
-import 'features/auth/presentation/pages/home_page.dart';
+import 'features/shell/presentation/pages/main_shell_page.dart';
 import 'injection_container.dart';
 
 /// Root widget: provides [AuthBloc] and routes on its state.
@@ -57,7 +57,7 @@ class _RideBookingAppState extends State<RideBookingApp> {
         },
         home: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) => switch (state) {
-            AuthAuthenticated() => const HomePage(),
+            AuthAuthenticated() => const MainShellPage(),
             AuthInitial() || AuthLoading() => const _SplashView(),
             _ => const AuthPage(),
           },

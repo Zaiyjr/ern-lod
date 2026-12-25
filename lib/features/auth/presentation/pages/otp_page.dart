@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/demo_account.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_glass.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../bloc/auth_bloc.dart';
 
@@ -88,7 +89,9 @@ class _OtpPageState extends State<OtpPage> {
           ),
         ),
       ),
-      child: SafeArea(
+      child: GlassAmbientBackdrop(
+        glowAlignment: const Alignment(0.7, -0.8),
+        child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
@@ -127,50 +130,45 @@ class _OtpPageState extends State<OtpPage> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        CupertinoFormSection.insetGrouped(
-                          margin: EdgeInsets.zero,
-                          backgroundColor: Colors.transparent,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                          ),
-                          children: [
-                            CupertinoTextFormFieldRow(
-                              key: const Key('otp_input_field'),
-                              controller: _otpController,
-                              keyboardType: TextInputType.number,
-                              autofocus: true,
-                              placeholder: '123456',
-                              placeholderStyle: TextStyle(
-                                color: colors.textMuted,
-                              ),
-                              style: TextStyle(
-                                color: colors.textPrimary,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 4,
-                              ),
-                              textAlign: TextAlign.center,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: 14,
-                              ),
-                              validator: (value) {
-                                final code = value?.trim() ?? '';
-                                if (code.isEmpty) {
-                                  return 'Enter the 6-digit code';
-                                }
-                                if (code.length != 6) {
-                                  return 'Code must be 6 digits';
-                                }
-                                if (code != OtpPage.mockOtp) {
-                                  return 'Invalid code. Use 123456 for demo.';
-                                }
-                                return null;
-                              },
-                              onFieldSubmitted: (_) => _verify(),
+                        GlassSurface(
+                          tier: GlassTier.regular,
+                          borderRadius: BorderRadius.circular(16),
+                          showShadow: true,
+                          child: CupertinoTextFormFieldRow(
+                            key: const Key('otp_input_field'),
+                            controller: _otpController,
+                            keyboardType: TextInputType.number,
+                            autofocus: true,
+                            placeholder: '123456',
+                            placeholderStyle: TextStyle(
+                              color: colors.textMuted,
                             ),
-                          ],
+                            style: TextStyle(
+                              color: colors.textPrimary,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 4,
+                            ),
+                            textAlign: TextAlign.center,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: 14,
+                            ),
+                            validator: (value) {
+                              final code = value?.trim() ?? '';
+                              if (code.isEmpty) {
+                                return 'Enter the 6-digit code';
+                              }
+                              if (code.length != 6) {
+                                return 'Code must be 6 digits';
+                              }
+                              if (code != OtpPage.mockOtp) {
+                                return 'Invalid code. Use 123456 for demo.';
+                              }
+                              return null;
+                            },
+                            onFieldSubmitted: (_) => _verify(),
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
@@ -217,8 +215,19 @@ class _OtpPageState extends State<OtpPage> {
                           ),
                         ],
                         const SizedBox(height: AppSpacing.lg),
-                        SizedBox(
+                        Container(
                           height: AppTouchTarget.primaryCta,
+                          decoration: BoxDecoration(
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.button),
+                            boxShadow: [
+                              BoxShadow(
+                                color: colors.brand.withValues(alpha: 0.30),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
                           child: CupertinoButton(
                             key: const Key('otp_verify_button'),
                             padding: EdgeInsets.zero,
@@ -268,6 +277,7 @@ class _OtpPageState extends State<OtpPage> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/demo_account.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_glass.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../bloc/auth_bloc.dart';
 import 'otp_page.dart';
@@ -72,7 +73,8 @@ class _LoginPageState extends State<LoginPage> {
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
-      child: SafeArea(
+      child: GlassAmbientBackdrop(
+        child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
@@ -129,66 +131,61 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        CupertinoFormSection.insetGrouped(
-                          margin: EdgeInsets.zero,
-                          backgroundColor: Colors.transparent,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                          ),
-                          children: [
-                            CupertinoTextFormFieldRow(
-                              key: const Key('phone_input_field'),
-                              controller: _phoneController,
-                              keyboardType: TextInputType.phone,
-                              autofillHints: const [
-                                AutofillHints.telephoneNumber,
-                              ],
-                              prefix: Container(
-                                padding: const EdgeInsets.only(right: 12),
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    right: BorderSide(
-                                      color: colors.lineStrong,
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  '+856',
-                                  style: TextStyle(
-                                    color: colors.textPrimary,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                        GlassSurface(
+                          tier: GlassTier.regular,
+                          borderRadius: BorderRadius.circular(16),
+                          showShadow: true,
+                          child: CupertinoTextFormFieldRow(
+                            key: const Key('phone_input_field'),
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            autofillHints: const [
+                              AutofillHints.telephoneNumber,
+                            ],
+                            prefix: Container(
+                              padding: const EdgeInsets.only(right: 12),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  right: BorderSide(
+                                    color: colors.lineStrong,
+                                    width: 0.8,
                                   ),
                                 ),
                               ),
-                              placeholder: '20 5555 1234',
-                              placeholderStyle: TextStyle(
-                                color: colors.textMuted,
+                              child: Text(
+                                '+856',
+                                style: TextStyle(
+                                  color: colors.textPrimary,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                              style: TextStyle(
-                                color: colors.textPrimary,
-                                fontSize: 16,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: 14,
-                              ),
-                              validator: (value) {
-                                final digits = (value ?? '')
-                                    .replaceAll(RegExp(r'\D'), '');
-                                if (digits.isEmpty) {
-                                  return 'Phone number is required';
-                                }
-                                if (digits.length < 8 || digits.length > 10) {
-                                  return 'Enter a valid Laos phone number';
-                                }
-                                return null;
-                              },
-                              onFieldSubmitted: (_) => _submitPhone(),
                             ),
-                          ],
+                            placeholder: '20 5555 1234',
+                            placeholderStyle: TextStyle(
+                              color: colors.textMuted,
+                            ),
+                            style: TextStyle(
+                              color: colors.textPrimary,
+                              fontSize: 16,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: 14,
+                            ),
+                            validator: (value) {
+                              final digits = (value ?? '')
+                                  .replaceAll(RegExp(r'\D'), '');
+                              if (digits.isEmpty) {
+                                return 'Phone number is required';
+                              }
+                              if (digits.length < 8 || digits.length > 10) {
+                                return 'Enter a valid Laos phone number';
+                              }
+                              return null;
+                            },
+                            onFieldSubmitted: (_) => _submitPhone(),
+                          ),
                         ),
                         if (errorMessage != null &&
                             errorMessage.isNotEmpty) ...[
@@ -226,8 +223,19 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ],
                         const SizedBox(height: AppSpacing.lg),
-                        SizedBox(
+                        Container(
                           height: AppTouchTarget.primaryCta,
+                          decoration: BoxDecoration(
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.button),
+                            boxShadow: [
+                              BoxShadow(
+                                color: colors.brand.withValues(alpha: 0.30),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
                           child: CupertinoButton(
                             key: const Key('login_continue_button'),
                             padding: EdgeInsets.zero,
@@ -285,47 +293,42 @@ class _LoginPageState extends State<LoginPage> {
                           child: CupertinoButton(
                             padding: EdgeInsets.zero,
                             onPressed: loading ? null : _signInWithGoogle,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.button),
-                                border: Border.all(
-                                  color: colors.lineStrong,
-                                  width: 0.8,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    alignment: Alignment.center,
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: _googleBlue,
-                                    ),
-                                    child: const Text(
-                                      'G',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
+                            child: GlassSurface(
+                              tier: GlassTier.regular,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.button),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 20,
+                                      height: 20,
+                                      alignment: Alignment.center,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: _googleBlue,
+                                      ),
+                                      child: const Text(
+                                        'G',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Text(
-                                    'Continue with Google',
-                                    style: TextStyle(
-                                      color: colors.textPrimary,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Text(
+                                      'Continue with Google',
+                                      style: TextStyle(
+                                        color: colors.textPrimary,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -376,6 +379,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
