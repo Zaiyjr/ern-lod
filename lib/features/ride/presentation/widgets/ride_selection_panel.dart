@@ -13,9 +13,14 @@ import '../bloc/ride_state.dart';
 /// quotes, and the confirm CTA in the thumb zone. Per design.md the
 /// category rows are the decision surface; one primary button per state.
 class RideSelectionPanel extends StatelessWidget {
-  const RideSelectionPanel({super.key, required this.state});
+  const RideSelectionPanel({
+    super.key,
+    required this.state,
+    this.onChangeRoute,
+  });
 
   final RideSelecting state;
+  final VoidCallback? onChangeRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +31,8 @@ class RideSelectionPanel extends StatelessWidget {
         _RouteRecapRow(
           pickup: state.pickup,
           destination: state.destination,
-          onChange: () =>
-              context.read<RideBloc>().add(const RideDestinationCleared()),
+          onChange: onChangeRoute ??
+              () => context.read<RideBloc>().add(const RideDestinationCleared()),
         ),
         const SizedBox(height: 16),
         Text(

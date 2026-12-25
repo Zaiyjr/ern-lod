@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
@@ -9,9 +10,14 @@ import '../../../../core/theme/app_glass.dart';
 import '../../../account/data/repositories/in_memory_account_repository.dart';
 import '../../../account/presentation/bloc/account_bloc.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../history/domain/entities/trip_history_entry.dart';
+import '../../../history/presentation/bloc/history_bloc.dart';
+import '../../../ride/domain/entities/ride.dart';
+import '../../../ride/domain/entities/ride_category.dart';
 import '../../../ride/presentation/bloc/ride_bloc.dart';
 import '../../../ride/presentation/bloc/ride_event.dart';
 import '../../../ride/presentation/bloc/ride_state.dart';
+import '../../../ride/presentation/pages/destination_search_page.dart';
 import '../../../ride/presentation/widgets/ride_selection_panel.dart';
 import '../../../ride/presentation/widgets/ride_tracking_panel.dart';
 import '../../../ride/presentation/widgets/osm_map_background.dart';
@@ -62,6 +68,88 @@ class _HomePageViewState extends State<_HomePageView> {
   /// Active destination point for route line and camera framing.
   LatLng? _destinationPoint;
 
+  /// Optional custom pickup point & label chosen from Search / Map Pin Picker.
+  LatLng? _customPickupPoint;
+  String? _customPickupLabel;
+
+  static String _nowDateLabel() {
+    final now = DateTime.now();
+    final hh = now.hour.toString().padLeft(2, '0');
+    final mm = now.minute.toString().padLeft(2, '0');
+    return 'Today · $hh:$mm';
+  }
+
+  static String _vehicleNameFor(RideCategory category) => switch (category) {
+        RideCategory.standard => 'GoGo Car',
+        RideCategory.xl => 'GoGo XL',
+        RideCategory.share => 'GoGo Share',
+      };
+
+  void _recordFinishedRideToHistory(BuildContext context, Ride ride) {
+    final historyBloc = HistoryBloc.maybeOf(context);
+    if (historyBloc == null) return;
+    final completed = ride.status == RideStatus.completed;
+    final paymentLabel =
+        AccountBloc.maybeOf(context)?.state.data.paymentMethod ?? 'Cash';
+    final tripId = ride.id.isNotEmpty
+        ? ride.id
+        : 'trip-${DateTime.now().microsecondsSinceEpoch}';
+
+    historyBloc.add(
+      HistoryTripRecorded(
+        TripHistoryEntry(
+          id: tripId,
+          dateLabel: _nowDateLabel(),
+          pickup: ride.pickup,
+          destination: ride.destination,
+          vehicle: _vehicleNameFor(ride.category),
+          driverName: ride.driver?.name ?? 'Unassigned',
+          plate: ride.driver?.plate ?? '',
+          paymentMethod: paymentLabel,
+          fareKip: completed ? ride.fareKip : 0,
+          completed: completed,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openDestinationSearch(
+    BuildContext context, {
+    String? initialDestination,
+  }) async {
+    final bloc = context.read<RideBloc>();
+    final gpsPoint = _currentGpsPosition ?? LocationService.defaultFallback;
+    final currentPickupLabel =
+        _customPickupLabel ?? _pickupAddress ?? 'Patuxai Blvd';
+    final currentPickupPoint = _customPickupPoint ?? gpsPoint;
+
+    final result = await Navigator.of(context).push<RouteSelectionResult>(
+      CupertinoPageRoute<RouteSelectionResult>(
+        builder: (_) => DestinationSearchPage(
+          initialPickup: currentPickupLabel,
+          initialPickupPoint: currentPickupPoint,
+          initialDestination: initialDestination,
+          initialDestinationPoint: _destinationPoint,
+          currentGpsAddress: _pickupAddress,
+          currentGpsPoint: gpsPoint,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _customPickupLabel = result.pickup;
+      _customPickupPoint = result.pickupPoint;
+      _destinationPoint = result.destinationPoint;
+    });
+    bloc.add(
+      RideDestinationSelected(
+        pickup: result.pickup,
+        destination: result.destination,
+      ),
+    );
+  }
+
   void _selectDestination(
     BuildContext context,
     String destination, {
@@ -97,8 +185,19 @@ class _HomePageViewState extends State<_HomePageView> {
 
     return BlocListener<RideBloc, RideState>(
       listener: (context, state) {
-        if (state is RideIdle && _destinationPoint != null) {
-          setState(() => _destinationPoint = null);
+        if (state is RideCompleted) {
+          _recordFinishedRideToHistory(context, state.ride);
+        } else if (state is RideCancelled) {
+          _recordFinishedRideToHistory(context, state.ride);
+        } else if (state is RideIdle &&
+            (_destinationPoint != null ||
+                _customPickupPoint != null ||
+                _customPickupLabel != null)) {
+          setState(() {
+            _destinationPoint = null;
+            _customPickupPoint = null;
+            _customPickupLabel = null;
+          });
         }
       },
       child: Scaffold(
@@ -108,6 +207,7 @@ class _HomePageViewState extends State<_HomePageView> {
             // 1. Interactive OpenStreetMap background
             Positioned.fill(
               child: OsmMapBackground(
+                pickupPoint: _customPickupPoint,
                 destinationPoint: _destinationPoint,
                 onLocationChanged: (pos) => _currentGpsPosition = pos,
                 // Real-time address: reverse-geocode GPS movement (throttled)
@@ -118,7 +218,9 @@ class _HomePageViewState extends State<_HomePageView> {
                   setState(() => _destinationPoint = picked.point);
                   context.read<RideBloc>().add(
                         RideDestinationSelected(
-                          pickup: _pickupAddress ?? 'Current location',
+                          pickup: _customPickupLabel ??
+                              _pickupAddress ??
+                              'Current location',
                           destination: picked.address,
                         ),
                       );
@@ -126,45 +228,51 @@ class _HomePageViewState extends State<_HomePageView> {
               ),
             ),
 
-            // 2. Top floating bar + anchored bottom sheet (Grab / Bolt layout)
-            SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Top action bar: adapts depending on whether ride selection is active
-                  BlocBuilder<RideBloc, RideState>(
-                    builder: (context, rideState) {
-                      if (rideState is RideSelecting) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          child: Row(
-                            children: [
-                              // Circular floating back button
-                              InkWell(
+            // 2. Top floating bar (Grab / Bolt layout)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: BlocBuilder<RideBloc, RideState>(
+                  builder: (context, rideState) {
+                    if (rideState is RideSelecting) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Row(
+                          children: [
+                            // Circular floating back button
+                            InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () => context
+                                  .read<RideBloc>()
+                                  .add(const RideDestinationCleared()),
+                              child: GlassSurface(
+                                tier: GlassTier.thin,
                                 borderRadius: BorderRadius.circular(16),
-                                onTap: () => context
-                                    .read<RideBloc>()
-                                    .add(const RideDestinationCleared()),
-                                child: GlassSurface(
-                                  tier: GlassTier.thin,
-                                  borderRadius: BorderRadius.circular(16),
-                                  showShadow: true,
-                                  child: SizedBox(
-                                    width: 44,
-                                    height: 44,
-                                    child: Icon(
-                                      LucideIcons.chevronLeft,
-                                      size: 20,
-                                      color: AppColors.of(context).textPrimary,
-                                    ),
+                                showShadow: true,
+                                child: SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Icon(
+                                    LucideIcons.chevronLeft,
+                                    size: 20,
+                                    color: AppColors.of(context).textPrimary,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              // Floating destination pill
-                              Expanded(
+                            ),
+                            const SizedBox(width: 12),
+                            // Floating destination pill (tap to edit route)
+                            Expanded(
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () => _openDestinationSearch(
+                                  context,
+                                  initialDestination: rideState.destination,
+                                ),
                                 child: GlassSurface(
                                   tier: GlassTier.thin,
                                   borderRadius: BorderRadius.circular(16),
@@ -199,90 +307,94 @@ class _HomePageViewState extends State<_HomePageView> {
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
-                        );
-                      }
+                            ),
+                          ],
+                        ),
+                      );
+                    }
 
-                      if (rideState is RideIdle) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          child: Row(
-                            children: [
-                              // Avatar / Profile button with menu for Sign Out
-                              PopupMenuButton<String>(
-                                tooltip: 'Profile options',
-                                offset: const Offset(0, 52),
-                                color: AppColors.surface,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  side: const BorderSide(color: AppColors.line),
+                    if (rideState is RideIdle) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Row(
+                          children: [
+                            // Avatar / Profile button with menu for Sign Out
+                            PopupMenuButton<String>(
+                              tooltip: 'Profile options',
+                              offset: const Offset(0, 52),
+                              color: AppColors.surface,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                side: const BorderSide(color: AppColors.line),
+                              ),
+                              onSelected: (val) {
+                                if (val == 'signout') {
+                                  context
+                                      .read<AuthBloc>()
+                                      .add(const AuthSignOutRequested());
+                                }
+                              },
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  enabled: false,
+                                  child: Text(
+                                    user?.email ?? 'Signed in',
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
-                                onSelected: (val) {
-                                  if (val == 'signout') {
-                                    context
-                                        .read<AuthBloc>()
-                                        .add(const AuthSignOutRequested());
-                                  }
-                                },
-                                itemBuilder: (context) => [
-                                  PopupMenuItem(
-                                    enabled: false,
-                                    child: Text(
-                                      user?.email ?? 'Signed in',
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                                  const PopupMenuDivider(),
-                                  const PopupMenuItem(
-                                    value: 'signout',
-                                    child: Row(
-                                      children: [
-                                        Icon(LucideIcons.logOut,
-                                            size: 17, color: AppColors.danger),
-                                        SizedBox(width: 10),
-                                        Text(
-                                          'Sign out',
-                                          style: TextStyle(
-                                              color: AppColors.danger),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    color: AppColors.brand,
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x1F0F172A),
-                                        blurRadius: 10,
-                                        offset: Offset(0, 3),
+                                const PopupMenuDivider(),
+                                const PopupMenuItem(
+                                  value: 'signout',
+                                  child: Row(
+                                    children: [
+                                      Icon(LucideIcons.logOut,
+                                          size: 17, color: AppColors.danger),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Sign out',
+                                        style: TextStyle(
+                                            color: AppColors.danger),
                                       ),
                                     ],
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    initial,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
+                                ),
+                              ],
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  color: AppColors.brand,
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1F0F172A),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 3),
                                     ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  initial,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 16,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                            ),
+                            const SizedBox(width: 10),
 
-                              // Live Pickup Pill (clean single cue)
-                              Expanded(
+                            // Live Pickup Pill (tap to search / edit pickup)
+                            Expanded(
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(22),
+                                onTap: () => _openDestinationSearch(context),
                                 child: GlassSurface(
                                   tier: GlassTier.thin,
                                   borderRadius: BorderRadius.circular(22),
@@ -298,14 +410,16 @@ class _HomePageViewState extends State<_HomePageView> {
                                           height: 8,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
-                                            color:
-                                                AppColors.of(context).success,
+                                            color: AppColors.of(context)
+                                                .success,
                                           ),
                                         ),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            _pickupAddress ?? 'Patuxai Blvd',
+                                            _customPickupLabel ??
+                                                _pickupAddress ??
+                                                'Patuxai Blvd',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -321,48 +435,58 @@ class _HomePageViewState extends State<_HomePageView> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 44),
-                            ],
+                            ),
+                            const SizedBox(width: 44),
+                          ],
+                        ),
+                      );
+                    }
+
+                    // Tracking/matching/summary states: minimal top spacer
+                    return const SizedBox(height: 8);
+                  },
+                ),
+              ),
+            ),
+
+            // 3. Anchored crisp bottom sheet flush above native tab bar
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Builder(
+                builder: (context) {
+                  final colors = AppColors.of(context);
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  final bottomInset = MediaQuery.paddingOf(context).bottom;
+                  final maxSheetHeight =
+                      MediaQuery.sizeOf(context).height * 0.85;
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: maxSheetHeight),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
+                        border: Border.all(color: colors.line, width: 0.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.36 : 0.08,
+                            ),
+                            blurRadius: 20,
+                            offset: const Offset(0, -4),
                           ),
-                        );
-                      }
-
-                      // Tracking/matching/summary states: minimal top spacer
-                      return const SizedBox(height: 8);
-                    },
-                  ),
-
-                  const Spacer(),
-
-                  // 3. Anchored crisp bottom sheet flush above native tab bar
-                  Builder(
-                    builder: (context) {
-                      final colors = AppColors.of(context);
-                      final isDark =
-                          Theme.of(context).brightness == Brightness.dark;
-                      final bottomInset = MediaQuery.paddingOf(context).bottom;
-                      return Container(
+                        ],
+                      ),
+                      child: SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(
                           20,
                           10,
                           20,
                           64 + bottomInset,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(24),
-                          ),
-                          border: Border.all(color: colors.line, width: 0.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: isDark ? 0.36 : 0.08,
-                              ),
-                              blurRadius: 20,
-                              offset: const Offset(0, -4),
-                            ),
-                          ],
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -385,9 +509,17 @@ class _HomePageViewState extends State<_HomePageView> {
                                 child: KeyedSubtree(
                                   key: ValueKey(state.runtimeType),
                                   child: switch (state) {
-                                    RideSelecting() =>
-                                      RideSelectionPanel(state: state),
+                                    RideSelecting() => RideSelectionPanel(
+                                        state: state,
+                                        onChangeRoute: () =>
+                                            _openDestinationSearch(
+                                          context,
+                                          initialDestination: state.destination,
+                                        ),
+                                      ),
                                     RideIdle() => _IdleSheetBody(
+                                        onOpenSearch: () =>
+                                            _openDestinationSearch(context),
                                         onSelectDestination: (dest) =>
                                             _selectDestination(context, dest),
                                       ),
@@ -398,10 +530,10 @@ class _HomePageViewState extends State<_HomePageView> {
                             ),
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -415,9 +547,11 @@ class _HomePageViewState extends State<_HomePageView> {
 /// chip and exactly two clean saved-place rows. No redundant CTA on idle.
 class _IdleSheetBody extends StatelessWidget {
   const _IdleSheetBody({
+    required this.onOpenSearch,
     required this.onSelectDestination,
   });
 
+  final VoidCallback onOpenSearch;
   final void Function(String destination) onSelectDestination;
 
   @override
@@ -426,8 +560,6 @@ class _IdleSheetBody extends StatelessWidget {
     final places = AccountBloc.watchData(context)?.savedPlaces ??
         InMemoryAccountRepository.defaultData.savedPlaces;
     final visiblePlaces = places.take(2).toList();
-    final primaryAddress =
-        visiblePlaces.isNotEmpty ? visiblePlaces.first.address : 'Maple St 24';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -435,8 +567,9 @@ class _IdleSheetBody extends StatelessWidget {
       children: [
         // Prominent "Where to?" search pill + "Now ▾" chip
         InkWell(
+          key: const Key('home_where_to_pill'),
           borderRadius: BorderRadius.circular(14),
-          onTap: () => onSelectDestination(primaryAddress),
+          onTap: onOpenSearch,
           child: Container(
             height: 52,
             padding: const EdgeInsets.only(left: 14, right: 8),

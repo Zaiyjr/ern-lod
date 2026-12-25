@@ -15,6 +15,9 @@ import 'features/auth/domain/usecases/register.dart';
 import 'features/auth/domain/usecases/sign_in.dart';
 import 'features/auth/domain/usecases/sign_out.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/history/data/repositories/in_memory_history_repository.dart';
+import 'features/history/domain/repositories/history_repository.dart';
+import 'features/history/presentation/bloc/history_bloc.dart';
 
 /// Service locator, wired dependency-injection-first:
 /// datasource → repository → use case → bloc.
@@ -39,6 +42,9 @@ Future<void> initInjection() async {
   sl.registerLazySingleton<AccountRepository>(
     () => InMemoryAccountRepository(),
   );
+  sl.registerLazySingleton<HistoryRepository>(
+    () => InMemoryHistoryRepository(),
+  );
 
   // Use cases
   sl.registerLazySingleton(() => SignIn(sl()));
@@ -59,5 +65,8 @@ Future<void> initInjection() async {
   );
   sl.registerFactory(
     () => AccountBloc(repository: sl()),
+  );
+  sl.registerFactory(
+    () => HistoryBloc(repository: sl()),
   );
 }

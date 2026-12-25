@@ -8,6 +8,7 @@ import '../../../account/presentation/pages/account_page.dart';
 import '../../../auth/presentation/pages/home_page.dart';
 import '../../../history/presentation/pages/history_page.dart';
 import '../../../ride/presentation/bloc/ride_bloc.dart';
+import '../../../ride/presentation/bloc/ride_event.dart';
 
 /// Authenticated 3-tab app shell (Home, History, Account) with an anchored
 /// native iOS frosted bottom tab bar (`design.md` v4.0, Grab/Bolt clarity).
@@ -22,12 +23,39 @@ class MainShellPage extends StatefulWidget {
 
 class _MainShellPageState extends State<MainShellPage> {
   int _selectedIndex = 0;
+  late final RideBloc _shellRideBloc;
+  late final bool _ownsRideBloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsRideBloc = widget.rideBloc == null;
+    _shellRideBloc = widget.rideBloc ?? RideBloc();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsRideBloc) {
+      _shellRideBloc.close();
+    }
+    super.dispose();
+  }
 
   void _selectTab(int index) {
     if (_selectedIndex == index) return;
     setState(() {
       _selectedIndex = index;
     });
+  }
+
+  void _repeatTripFromHistory(String destination) {
+    setState(() => _selectedIndex = 0);
+    _shellRideBloc.add(
+      RideDestinationSelected(
+        pickup: 'Patuxai Blvd',
+        destination: destination,
+      ),
+    );
   }
 
   @override
@@ -39,10 +67,10 @@ class _MainShellPageState extends State<MainShellPage> {
         IndexedStack(
           index: _selectedIndex,
           children: [
-            HomePage(rideBloc: widget.rideBloc),
+            HomePage(rideBloc: _shellRideBloc),
             HistoryPage(
               onStartRide: () => _selectTab(0),
-              onRepeatTrip: (_) => _selectTab(0),
+              onRepeatTrip: _repeatTripFromHistory,
             ),
             const AccountPage(),
           ],

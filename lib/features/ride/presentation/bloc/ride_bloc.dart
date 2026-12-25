@@ -50,6 +50,7 @@ class RideBloc extends Bloc<RideEvent, RideState> {
   Duration pickupDelay;
   Duration tripDelay;
 
+  int _rideSequence = 0;
   Timer? _timer;
   bool _closed = false;
 
@@ -106,7 +107,9 @@ class RideBloc extends Bloc<RideEvent, RideState> {
   ) {
     final state = this.state;
     if (state is! RideSelecting) return;
+    _rideSequence += 1;
     final ride = Ride(
+      id: 'trip-${DateTime.now().millisecondsSinceEpoch}-$_rideSequence',
       pickup: state.pickup,
       destination: state.destination,
       category: state.category,

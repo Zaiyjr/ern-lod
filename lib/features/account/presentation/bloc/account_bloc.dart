@@ -36,7 +36,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
   static AccountBloc? maybeOf(BuildContext context) {
     try {
       return BlocProvider.of<AccountBloc>(context, listen: false);
-    } on ProviderNotFoundException {
+    } on Object {
       return null;
     }
   }
@@ -46,7 +46,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
   static AccountData? watchData(BuildContext context) {
     try {
       return BlocProvider.of<AccountBloc>(context, listen: true).state.data;
-    } on ProviderNotFoundException {
+    } on Object {
       return null;
     }
   }
