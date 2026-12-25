@@ -47,8 +47,18 @@ class RideCancelRequested extends RideEvent {
   const RideCancelRequested();
 }
 
-/// The rider dismissed a finished (completed or cancelled) ride summary.
+/// The rider dismissed a finished (completed or cancelled) ride summary,
+/// optionally attaching a 1–5 star driver rating and compliment tags.
 class RideCompletionAcknowledged extends RideEvent {
-  const RideCompletionAcknowledged();
+  const RideCompletionAcknowledged({
+    this.rating,
+    this.feedbackTags = const [],
+  });
+
+  final int? rating;
+  final List<String> feedbackTags;
+
+  @override
+  List<Object?> get props => [rating, feedbackTags];
 }
 

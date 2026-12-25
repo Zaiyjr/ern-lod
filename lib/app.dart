@@ -8,6 +8,8 @@ import 'features/account/data/repositories/in_memory_account_repository.dart';
 import 'features/account/presentation/bloc/account_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
+import 'features/history/data/repositories/in_memory_history_repository.dart';
+import 'features/history/presentation/bloc/history_bloc.dart';
 import 'features/shell/presentation/pages/main_shell_page.dart';
 import 'injection_container.dart';
 
@@ -23,6 +25,7 @@ class RideBookingApp extends StatefulWidget {
 class _RideBookingAppState extends State<RideBookingApp> {
   late final AuthBloc _authBloc;
   AccountBloc? _accountBloc;
+  HistoryBloc? _historyBloc;
 
   AccountBloc get _resolvedAccountBloc {
     return _accountBloc ??= (sl.isRegistered<AccountBloc>()
@@ -31,28 +34,39 @@ class _RideBookingAppState extends State<RideBookingApp> {
       ..add(const AccountStarted());
   }
 
+  HistoryBloc get _resolvedHistoryBloc {
+    return _historyBloc ??= (sl.isRegistered<HistoryBloc>()
+        ? sl<HistoryBloc>()
+        : HistoryBloc(repository: InMemoryHistoryRepository()))
+      ..add(const HistoryStarted());
+  }
+
   @override
   void initState() {
     super.initState();
     _authBloc = sl<AuthBloc>()..add(const AuthCheckRequested());
     _accountBloc = _resolvedAccountBloc;
+    _historyBloc = _resolvedHistoryBloc;
   }
 
   @override
   void dispose() {
     _authBloc.close();
     _accountBloc?.close();
+    _historyBloc?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final accountBloc = _resolvedAccountBloc;
+    final historyBloc = _resolvedHistoryBloc;
 
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _authBloc),
         BlocProvider.value(value: accountBloc),
+        BlocProvider.value(value: historyBloc),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {

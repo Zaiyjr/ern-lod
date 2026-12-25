@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:ride_booking/features/auth/domain/entities/user.dart';
 import 'package:ride_booking/features/auth/domain/usecases/check_auth_status.dart';
@@ -10,6 +11,8 @@ import 'package:ride_booking/features/auth/domain/usecases/sign_in.dart';
 import 'package:ride_booking/features/auth/domain/usecases/sign_out.dart';
 import 'package:ride_booking/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ride_booking/features/auth/presentation/pages/home_page.dart';
+import 'package:ride_booking/features/history/data/repositories/in_memory_history_repository.dart';
+import 'package:ride_booking/features/history/presentation/bloc/history_bloc.dart';
 import 'package:ride_booking/features/ride/presentation/bloc/ride_bloc.dart';
 
 import '../../helpers/fakes.dart';
@@ -21,7 +24,11 @@ void main() {
     displayName: 'Alex Rider',
   );
 
-  Widget wrap({User? user = testUser, RideBloc? rideBloc}) {
+  Widget wrap({
+    User? user = testUser,
+    RideBloc? rideBloc,
+    HistoryBloc? historyBloc,
+  }) {
     final repository = FakeAuthRepository(user: user);
     final bloc = AuthBloc(
       signIn: SignIn(repository),
@@ -34,8 +41,11 @@ void main() {
       bloc.emit(AuthAuthenticated(user));
     }
     return MaterialApp(
-      home: BlocProvider.value(
-        value: bloc,
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: bloc),
+          if (historyBloc != null) BlocProvider.value(value: historyBloc),
+        ],
         child: HomePage(rideBloc: rideBloc),
       ),
     );
@@ -127,7 +137,7 @@ void main() {
     // Acknowledge returns to the idle sheet
     await tester.tap(find.text('Start a new ride'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Where are you going?'), findsOneWidget);
+    expect(find.text('Where to?'), findsOneWidget);
   });
 
   testWidgets('cancel ride from matching shows the cancelled summary',
@@ -156,19 +166,88 @@ void main() {
     await tester.pumpWidget(wrap());
 
     expect(find.text('Where to?'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsNothing);
+    expect(find.byIcon(LucideIcons.chevronLeft), findsNothing);
 
     await tester.tap(find.text('Home'));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Where to?'), findsNothing);
-    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.chevronLeft), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Where to?'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsNothing);
+    expect(find.byIcon(LucideIcons.chevronLeft), findsNothing);
+  });
+
+  testWidgets('tapping Where to? pushes DestinationSearchPage and selects route',
+      (tester) async {
+    await tester.pumpWidget(wrap());
+
+    await tester.tap(find.byKey(const Key('home_where_to_pill')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Plan your ride'), findsOneWidget);
+    expect(find.text('POPULAR IN VIENTIANE'), findsOneWidget);
+    expect(find.text('Wattay International Airport'), findsOneWidget);
+
+    await tester.tap(find.text('Wattay International Airport'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a ride'), findsOneWidget);
+    expect(find.text('Wattay International Airport'), findsWidgets);
+  });
+
+  testWidgets(
+      'completed ride records into HistoryBloc and saves 5-star driver rating + tag',
+      (tester) async {
+    final rideBloc = _ShortRideBloc();
+    final historyBloc = HistoryBloc(
+      repository: InMemoryHistoryRepository(initialTrips: const []),
+    );
+
+    await tester.pumpWidget(
+      wrap(rideBloc: rideBloc, historyBloc: historyBloc),
+    );
+
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Confirm ride · ₭ 45000'));
+    await tester.idle();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(find.text('Ride completed'), findsOneWidget);
+    expect(find.text('How was your ride with Somchai?'), findsOneWidget);
+    expect(historyBloc.state.trips, hasLength(1));
+    expect(historyBloc.state.trips.first.completed, isTrue);
+
+    // Rate 5 stars and select compliment tag
+    await tester.ensureVisible(find.byKey(const Key('rate_star_5')));
+    await tester.tap(find.byKey(const Key('rate_star_5')));
+    await tester.pump();
+
+    expect(find.text('Clean car'), findsOneWidget);
+    await tester.ensureVisible(find.text('Clean car'));
+    await tester.tap(find.text('Clean car'));
+    await tester.pump();
+
+    expect(find.text('Submit & start a new ride'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('finish_ride_summary_cta')));
+    await tester.tap(find.byKey(const Key('finish_ride_summary_cta')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(historyBloc.state.trips.first.driverRating, 5);
+    expect(historyBloc.state.trips.first.feedbackTags, ['Clean car']);
+    expect(find.text('Where to?'), findsOneWidget);
   });
 }
 

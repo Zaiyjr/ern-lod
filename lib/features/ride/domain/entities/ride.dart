@@ -20,6 +20,7 @@ enum RideStatus {
 /// A requested ride with its current lifecycle status.
 class Ride extends Equatable {
   const Ride({
+    this.id = '',
     required this.pickup,
     required this.destination,
     required this.category,
@@ -29,6 +30,9 @@ class Ride extends Equatable {
     this.etaMinutes,
   });
 
+  /// Unique session trip identifier used to correlate post-ride ratings with
+  /// recorded `HistoryBloc` entries.
+  final String id;
   final String pickup;
   final String destination;
   final RideCategory category;
@@ -44,6 +48,7 @@ class Ride extends Equatable {
   final int? etaMinutes;
 
   Ride copyWith({
+    String? id,
     String? pickup,
     String? destination,
     RideCategory? category,
@@ -53,6 +58,7 @@ class Ride extends Equatable {
     Object? etaMinutes = _unset,
   }) {
     return Ride(
+      id: id ?? this.id,
       pickup: pickup ?? this.pickup,
       destination: destination ?? this.destination,
       category: category ?? this.category,
@@ -67,6 +73,7 @@ class Ride extends Equatable {
 
   @override
   List<Object?> get props => [
+        id,
         pickup,
         destination,
         category,

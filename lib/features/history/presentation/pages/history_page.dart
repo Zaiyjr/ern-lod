@@ -4,74 +4,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../data/repositories/in_memory_history_repository.dart';
+import '../../domain/entities/trip_history_entry.dart';
+import '../bloc/history_bloc.dart';
 
 enum _HistoryFilter { all, completed, cancelled }
 
-class _TripRecord {
-  const _TripRecord({
-    required this.dateLabel,
-    required this.pickup,
-    required this.destination,
-    required this.vehicle,
-    required this.driverName,
-    required this.plate,
-    required this.paymentMethod,
-    required this.fare,
-    required this.completed,
-  });
-
-  final String dateLabel;
-  final String pickup;
-  final String destination;
-  final String vehicle;
-  final String driverName;
-  final String plate;
-  final String paymentMethod;
-  final String fare;
-  final bool completed;
-
-  String get route => '$pickup → $destination';
-  String get statusLabel => completed ? 'Completed' : 'Cancelled';
-}
-
-const _sampleTrips = <_TripRecord>[
-  _TripRecord(
-    dateLabel: 'Yesterday · 18:42',
-    pickup: 'Patuxai',
-    destination: 'Wattay Airport',
-    vehicle: 'GoGo Car',
-    driverName: 'Somchai K.',
-    plate: 'ກຂ 4821',
-    paymentMethod: 'Cash',
-    fare: '₭ 95,000',
-    completed: true,
-  ),
-  _TripRecord(
-    dateLabel: 'Mon, 23 Dec · 09:15',
-    pickup: 'Morning Market',
-    destination: 'That Luang',
-    vehicle: 'GoGo Eco',
-    driverName: 'Bounmy P.',
-    plate: 'ນຄ 1904',
-    paymentMethod: 'Cash',
-    fare: '₭ 45,000',
-    completed: true,
-  ),
-  _TripRecord(
-    dateLabel: 'Sat, 21 Dec · 20:05',
-    pickup: 'Riverside Park',
-    destination: 'Setthathirath Rd',
-    vehicle: 'GoGo Eco',
-    driverName: 'Vilasack S.',
-    plate: 'ກລ 7312',
-    paymentMethod: 'Cash',
-    fare: '₭ 45,000',
-    completed: true,
-  ),
-];
-
 /// Full-page History view (no map, no bottom sheet) using native iOS
-/// inset-grouped sections, segmented filter, receipt detail sheet, and
+/// inset-grouped sections, segmented filter, live `HistoryBloc` sync (with
+/// post-ride star ratings & compliment tags), receipt detail sheet, and
 /// deliberate empty state (`design.md` v4.0).
 class HistoryPage extends StatefulWidget {
   const HistoryPage({
@@ -90,16 +31,29 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   _HistoryFilter _filter = _HistoryFilter.all;
 
-  List<_TripRecord> get _filteredTrips => switch (_filter) {
-        _HistoryFilter.all => _sampleTrips,
+  List<TripHistoryEntry> _filterTrips(List<TripHistoryEntry> allTrips) =>
+      switch (_filter) {
+        _HistoryFilter.all => allTrips,
         _HistoryFilter.completed =>
-          _sampleTrips.where((t) => t.completed).toList(),
+          allTrips.where((t) => t.completed).toList(),
         _HistoryFilter.cancelled =>
-          _sampleTrips.where((t) => !t.completed).toList(),
+          allTrips.where((t) => !t.completed).toList(),
       };
 
-  void _showTripDetails(BuildContext context, _TripRecord trip) {
+  static String _buildSummaryLabel(List<TripHistoryEntry> allTrips) {
+    final completedTrips = allTrips.where((t) => t.completed).toList();
+    final count = completedTrips.length;
+    final ridesWord = count == 1 ? 'ride' : 'rides';
+    final total = completedTrips.fold<int>(0, (sum, item) => sum + item.fareKip);
+    return 'This month · $count $ridesWord · ₭ ${TripHistoryEntry.formatKip(total)}';
+  }
+
+  void _showTripDetails(BuildContext context, TripHistoryEntry trip) {
     final colors = AppColors.of(context);
+    final driverValue = trip.plate.trim().isNotEmpty
+        ? '${trip.driverName} · ${trip.plate}'
+        : trip.driverName;
+
     showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => Container(
@@ -176,19 +130,29 @@ class _HistoryPageState extends State<HistoryPage> {
                       _ReceiptRow(label: 'Vehicle', value: trip.vehicle),
                       _ReceiptRow(
                         label: 'Driver',
-                        value: '${trip.driverName} · ${trip.plate}',
+                        value: driverValue,
                       ),
                       _ReceiptRow(
                         label: 'Payment',
                         value: trip.paymentMethod,
                       ),
+                      if (trip.driverRating != null)
+                        _ReceiptRow(
+                          label: 'Your rating',
+                          value: '${trip.driverRating} / 5',
+                        ),
+                      if (trip.feedbackTags.isNotEmpty)
+                        _ReceiptRow(
+                          label: 'Feedback',
+                          value: trip.feedbackTags.join(' · '),
+                        ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Container(height: 0.5, color: colors.line),
                       ),
                       _ReceiptRow(
                         label: 'Total fare',
-                        value: trip.fare,
+                        value: trip.formattedFare,
                         emphasize: true,
                       ),
                     ],
@@ -247,7 +211,9 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final trips = _filteredTrips;
+    final allTrips = HistoryBloc.watchTrips(context) ??
+        InMemoryHistoryRepository.defaultSeedTrips;
+    final trips = _filterTrips(allTrips);
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
@@ -277,7 +243,7 @@ class _HistoryPageState extends State<HistoryPage> {
               delegate: SliverChildListDelegate([
                 // Compact monthly summary
                 Text(
-                  'This month · 3 rides · ₭ 185,000',
+                  _buildSummaryLabel(allTrips),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w500,
@@ -349,7 +315,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       bottom: AppSpacing.sm,
                     ),
                     child: Text(
-                      'This week',
+                      'Recent trips',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -388,7 +354,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       horizontal: AppSpacing.xs,
                     ),
                     child: Text(
-                      'Tap any trip to view receipt or repeat it. Sample data shown.',
+                      'Tap any trip to view receipt or repeat it.',
                       style: TextStyle(
                         fontSize: 12,
                         color: colors.textMuted,
@@ -411,7 +377,7 @@ class _TripRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final _TripRecord trip;
+  final TripHistoryEntry trip;
   final VoidCallback onTap;
 
   @override
@@ -493,6 +459,33 @@ class _TripRow extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    if (trip.driverRating != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 3.5,
+                        height: 3.5,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Icon(
+                        LucideIcons.star,
+                        size: 12.5,
+                        color: colors.warning,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        '${trip.driverRating}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -500,7 +493,7 @@ class _TripRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
-            trip.fare,
+            trip.formattedFare,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
@@ -540,7 +533,8 @@ class _EmptyHistoryState extends StatelessWidget {
     final subtitle = switch (filter) {
       _HistoryFilter.cancelled => 'Your cancelled trips will appear here.',
       _HistoryFilter.completed => 'Completed trips will show up here.',
-      _HistoryFilter.all => 'Your ride history will appear once you book a ride.',
+      _HistoryFilter.all =>
+        'Your ride history will appear once you book a ride.',
     };
 
     return Padding(
@@ -628,9 +622,7 @@ class _StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            completed
-                ? LucideIcons.circleCheck
-                : LucideIcons.circleX,
+            completed ? LucideIcons.circleCheck : LucideIcons.circleX,
             size: 13,
             color: fg,
           ),

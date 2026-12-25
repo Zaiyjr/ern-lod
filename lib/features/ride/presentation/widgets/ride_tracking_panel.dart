@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../history/presentation/bloc/history_bloc.dart';
 import '../bloc/ride_bloc.dart';
 import '../bloc/ride_event.dart';
 import '../bloc/ride_state.dart';
@@ -422,17 +423,90 @@ class _DriverBody extends StatelessWidget {
   }
 }
 
-/// Completed & cancelled summary with a single way back to Home.
-class _SummaryBody extends StatelessWidget {
+/// Completed & cancelled summary with post-ride driver rating (1–5 stars +
+/// compliment tags) and a single primary CTA back to Home.
+class _SummaryBody extends StatefulWidget {
   const _SummaryBody({required this.ride});
 
   final Ride ride;
 
   @override
+  State<_SummaryBody> createState() => _SummaryBodyState();
+}
+
+class _SummaryBodyState extends State<_SummaryBody> {
+  static const List<String> _complimentTags = [
+    'Clean car',
+    'Smooth driving',
+    'Polite driver',
+    'Great route',
+  ];
+
+  static const List<String> _improvementTags = [
+    'Pickup issue',
+    'Route choice',
+    'Driving style',
+    'Vehicle cleanliness',
+  ];
+
+  int _selectedStars = 0;
+  final Set<String> _selectedTags = <String>{};
+
+  void _selectStars(int stars) {
+    setState(() {
+      final wasLow = _selectedStars > 0 && _selectedStars <= 3;
+      final isLow = stars <= 3;
+      _selectedStars = stars;
+      if (wasLow != isLow) {
+        _selectedTags.clear();
+      }
+    });
+  }
+
+  void _toggleTag(String tag) {
+    setState(() {
+      if (_selectedTags.contains(tag)) {
+        _selectedTags.remove(tag);
+      } else {
+        _selectedTags.add(tag);
+      }
+    });
+  }
+
+  void _finishAndReturnHome() {
+    final completed = widget.ride.status == RideStatus.completed;
+    final rating = completed && _selectedStars > 0 ? _selectedStars : null;
+    final tags = rating != null
+        ? List<String>.unmodifiable(_selectedTags)
+        : const <String>[];
+
+    if (rating != null && widget.ride.id.isNotEmpty) {
+      HistoryBloc.maybeOf(context)?.add(
+        HistoryTripRated(
+          tripId: widget.ride.id,
+          rating: rating,
+          feedbackTags: tags,
+        ),
+      );
+    }
+
+    context.read<RideBloc>().add(
+          RideCompletionAcknowledged(
+            rating: rating,
+            feedbackTags: tags,
+          ),
+        );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final ride = widget.ride;
     final completed = ride.status == RideStatus.completed;
     final headline = completed ? 'Ride completed' : 'Ride cancelled';
+    final driverName = ride.driver?.name ?? 'your driver';
+    final activeTags =
+        _selectedStars >= 4 ? _complimentTags : _improvementTags;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -456,17 +530,20 @@ class _SummaryBody extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: colors.cardSubtle.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: colors.line),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.line, width: 0.5),
           ),
           child: Column(
             children: [
-              _SummaryRow(label: 'Route', value: '${ride.pickup} → ${ride.destination}'),
+              _SummaryRow(
+                label: 'Route',
+                value: '${ride.pickup} → ${ride.destination}',
+              ),
               _SummaryRow(label: 'Service', value: ride.category.label),
               _SummaryRow(
                 label: 'Fare',
@@ -476,27 +553,140 @@ class _SummaryBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        if (completed) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: colors.base,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colors.line, width: 0.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'How was your ride with $driverName?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var star = 1; star <= 5; star++)
+                      Semantics(
+                        button: true,
+                        selected: star <= _selectedStars,
+                        label: 'Rate $star star${star == 1 ? '' : 's'}',
+                        child: InkWell(
+                          key: Key('rate_star_$star'),
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => _selectStars(star),
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Center(
+                              child: Icon(
+                                LucideIcons.star,
+                                size: 26,
+                                color: star <= _selectedStars
+                                    ? colors.warning
+                                    : colors.lineStrong,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                if (_selectedStars > 0) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final tag in activeTags)
+                        _FeedbackTagChip(
+                          label: tag,
+                          selected: _selectedTags.contains(tag),
+                          onTap: () => _toggleTag(tag),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
         SizedBox(
-          height: 52,
+          height: 50,
           child: ElevatedButton(
+            key: const Key('finish_ride_summary_cta'),
             style: ElevatedButton.styleFrom(
               backgroundColor: colors.brand,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-            onPressed: () => context
-                .read<RideBloc>()
-                .add(const RideCompletionAcknowledged()),
-            child: const Text(
-              'Start a new ride',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            onPressed: _finishAndReturnHome,
+            child: Text(
+              completed && _selectedStars > 0
+                  ? 'Submit & start a new ride'
+                  : 'Start a new ride',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FeedbackTagChip extends StatelessWidget {
+  const _FeedbackTagChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? colors.accentTint : colors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? colors.brand : colors.lineStrong,
+            width: selected ? 1.2 : 0.7,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? colors.brand : colors.textSecondary,
+          ),
+        ),
+      ),
     );
   }
 }

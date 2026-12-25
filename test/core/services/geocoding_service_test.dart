@@ -8,9 +8,10 @@ import 'package:ride_booking/core/services/geocoding_service.dart';
 
 /// Serves canned Nominatim reverse-geocode responses.
 class _FakeGeocoderClient extends http.BaseClient {
-  _FakeGeocoderClient({this.body, this.statusCode = 200});
+  _FakeGeocoderClient({this.body, this.rawJson, this.statusCode = 200});
 
   final Map<String, dynamic>? body;
+  final Object? rawJson;
   final int statusCode;
   Uri? lastRequestUrl;
   Map<String, String> lastHeaders = const {};
@@ -22,7 +23,7 @@ class _FakeGeocoderClient extends http.BaseClient {
       lastHeaders = Map.of(request.headers);
     }
     final payload = jsonEncode(
-      body ?? {'error': 'unhandled'},
+      rawJson ?? body ?? {'error': 'unhandled'},
     );
     final bytes = utf8.encode(payload);
     return http.StreamedResponse(
@@ -227,6 +228,42 @@ void main() {
           GeocodingService(client: _FakeGeocoderClient(statusCode: 429));
       final label = await service.reverseGeocodeShort(const LatLng(8, 8));
       expect(label, isNull);
+    });
+  });
+
+  group('GeocodingService (Nominatim forward search in Laos)', () {
+    test('queries /search with countrycodes=la and parses PlaceSearchResult',
+        () async {
+      final fake = _FakeGeocoderClient(
+        rawJson: [
+          {
+            'name': 'Patuxai',
+            'display_name': 'Patuxai, Lane Xang Ave, Chanthabouly, Vientiane',
+            'lat': '17.9706',
+            'lon': '102.6186',
+            'address': {
+              'road': 'Lane Xang Ave',
+              'city': 'Vientiane',
+            },
+          },
+        ],
+      );
+      final service = GeocodingService(client: fake);
+
+      final results = await service.searchPlaces('Patuxai');
+
+      expect(results, hasLength(1));
+      expect(results.first.title, 'Patuxai');
+      expect(results.first.subtitle, 'Lane Xang Ave, Vientiane');
+      expect(results.first.point.latitude, closeTo(17.9706, 0.0001));
+      expect(fake.lastRequestUrl!.path, '/search');
+      expect(fake.lastRequestUrl!.queryParameters['countrycodes'], 'la');
+    });
+
+    test('returns empty list on blank query or network failure', () async {
+      final service = GeocodingService(client: _ThrowingClient());
+      expect(await service.searchPlaces('   '), isEmpty);
+      expect(await service.searchPlaces('Wattay'), isEmpty);
     });
   });
 }

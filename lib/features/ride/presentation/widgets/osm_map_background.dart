@@ -42,6 +42,7 @@ class OsmMapBackground extends StatefulWidget {
     this.initialCenter = LocationService.defaultFallback,
     this.initialZoom = 15.5,
     this.enableRealtimeLocation = true,
+    this.pickupPoint,
     this.destinationPoint,
     this.onLocationChanged,
     this.onPickupAddressResolved,
@@ -51,6 +52,10 @@ class OsmMapBackground extends StatefulWidget {
   final LatLng initialCenter;
   final double initialZoom;
   final bool enableRealtimeLocation;
+
+  /// Optional custom pickup coordinate chosen from Search / Map Pin Picker;
+  /// defaults to the rider's live GPS coordinate when null.
+  final LatLng? pickupPoint;
 
   /// Active destination point; when non-null, a route polyline is rendered
   /// and the camera bounds fit both pickup and destination.
@@ -110,9 +115,13 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
   @override
   void didUpdateWidget(covariant OsmMapBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.destinationPoint != null &&
-        widget.destinationPoint != oldWidget.destinationPoint) {
-      _fitRouteBounds(_currentLocation, widget.destinationPoint!);
+    final destChanged = widget.destinationPoint != oldWidget.destinationPoint;
+    final pickupChanged = widget.pickupPoint != oldWidget.pickupPoint;
+    if (widget.destinationPoint != null && (destChanged || pickupChanged)) {
+      _fitRouteBounds(
+        widget.pickupPoint ?? _currentLocation,
+        widget.destinationPoint!,
+      );
     }
   }
 
@@ -292,6 +301,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
 
   @override
   Widget build(BuildContext context) {
+    final effectivePickup = widget.pickupPoint ?? _currentLocation;
     final effectiveDestination = widget.destinationPoint ?? _pickedPoint;
 
     return Stack(
@@ -380,7 +390,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
               PolylineLayer(
                 polylines: [
                   Polyline(
-                    points: [_currentLocation, effectiveDestination],
+                    points: [effectivePickup, effectiveDestination],
                     strokeWidth: 4.5,
                     color: AppColors.accent,
                     borderColor: Colors.white,
@@ -389,12 +399,12 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
                 ],
               ),
 
-            // 4. Markers: Rider GPS, Nearby Drivers & Destination Pin
+            // 4. Markers: Rider GPS / Pickup, Nearby Drivers & Destination Pin
             MarkerLayer(
               markers: [
-                // Real-time Rider GPS location marker
+                // Real-time Rider GPS / chosen pickup location marker
                 Marker(
-                  point: _currentLocation,
+                  point: effectivePickup,
                   width: 54,
                   height: 54,
                   child: Stack(
