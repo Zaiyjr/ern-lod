@@ -2,141 +2,376 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_glass.dart';
 import '../../../../core/theme/app_tokens.dart';
+
+enum _HistoryFilter { all, completed, cancelled }
 
 class _TripRecord {
   const _TripRecord({
     required this.dateLabel,
-    required this.route,
+    required this.pickup,
+    required this.destination,
     required this.vehicle,
+    required this.driverName,
+    required this.plate,
+    required this.paymentMethod,
     required this.fare,
-    required this.status,
+    required this.completed,
   });
 
   final String dateLabel;
-  final String route;
+  final String pickup;
+  final String destination;
   final String vehicle;
+  final String driverName;
+  final String plate;
+  final String paymentMethod;
   final String fare;
-  final String status;
+  final bool completed;
+
+  String get route => '$pickup → $destination';
+  String get statusLabel => completed ? 'Completed' : 'Cancelled';
 }
 
 const _sampleTrips = <_TripRecord>[
   _TripRecord(
     dateLabel: 'Yesterday · 18:42',
-    route: 'Patuxai → Wattay Airport',
+    pickup: 'Patuxai',
+    destination: 'Wattay Airport',
     vehicle: 'GoGo Car',
+    driverName: 'Somchai K.',
+    plate: 'ກຂ 4821',
+    paymentMethod: 'Cash',
     fare: '₭ 95,000',
-    status: 'Completed',
+    completed: true,
   ),
   _TripRecord(
     dateLabel: 'Mon, 23 Dec · 09:15',
-    route: 'Morning Market → That Luang',
+    pickup: 'Morning Market',
+    destination: 'That Luang',
     vehicle: 'GoGo Eco',
+    driverName: 'Bounmy P.',
+    plate: 'ນຄ 1904',
+    paymentMethod: 'Cash',
     fare: '₭ 45,000',
-    status: 'Completed',
+    completed: true,
   ),
   _TripRecord(
     dateLabel: 'Sat, 21 Dec · 20:05',
-    route: 'Riverside Park → Setthathirath Rd',
+    pickup: 'Riverside Park',
+    destination: 'Setthathirath Rd',
     vehicle: 'GoGo Eco',
+    driverName: 'Vilasack S.',
+    plate: 'ກລ 7312',
+    paymentMethod: 'Cash',
     fare: '₭ 45,000',
-    status: 'Completed',
+    completed: true,
   ),
 ];
 
-/// Full-page History view (no map, no bottom sheet) following GoGoDriving
-/// Design System v4.0 (iOS Liquid Glass + Red Theme).
-class HistoryPage extends StatelessWidget {
+/// Full-page History view (no map, no bottom sheet) using native iOS
+/// inset-grouped sections, segmented filter, receipt detail sheet, and
+/// deliberate empty state (`design.md` v4.0).
+class HistoryPage extends StatefulWidget {
   const HistoryPage({
     super.key,
     required this.onStartRide,
+    this.onRepeatTrip,
   });
 
   final VoidCallback onStartRide;
+  final void Function(String destination)? onRepeatTrip;
+
+  @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends State<HistoryPage> {
+  _HistoryFilter _filter = _HistoryFilter.all;
+
+  List<_TripRecord> get _filteredTrips => switch (_filter) {
+        _HistoryFilter.all => _sampleTrips,
+        _HistoryFilter.completed =>
+          _sampleTrips.where((t) => t.completed).toList(),
+        _HistoryFilter.cancelled =>
+          _sampleTrips.where((t) => !t.completed).toList(),
+      };
+
+  void _showTripDetails(BuildContext context, _TripRecord trip) {
+    final colors = AppColors.of(context);
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (sheetContext) => Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: colors.line, width: 0.5)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm + 2,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.lineStrong,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Trip receipt',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    _StatusBadge(completed: trip.completed),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  trip.dateLabel,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colors.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: colors.base,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.line, width: 0.5),
+                  ),
+                  child: Column(
+                    children: [
+                      _ReceiptRow(label: 'From', value: trip.pickup),
+                      _ReceiptRow(label: 'To', value: trip.destination),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Container(height: 0.5, color: colors.line),
+                      ),
+                      _ReceiptRow(label: 'Vehicle', value: trip.vehicle),
+                      _ReceiptRow(
+                        label: 'Driver',
+                        value: '${trip.driverName} · ${trip.plate}',
+                      ),
+                      _ReceiptRow(
+                        label: 'Payment',
+                        value: trip.paymentMethod,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Container(height: 0.5, color: colors.line),
+                      ),
+                      _ReceiptRow(
+                        label: 'Total fare',
+                        value: trip.fare,
+                        emphasize: true,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  height: AppTouchTarget.primaryCta,
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    color: colors.brand,
+                    borderRadius: BorderRadius.circular(AppRadius.button),
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      final callback = widget.onRepeatTrip;
+                      if (callback != null) {
+                        callback(trip.destination);
+                      } else {
+                        widget.onStartRide();
+                      }
+                    },
+                    child: const Text(
+                      'Repeat trip',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SizedBox(
+                  height: AppTouchTarget.min,
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    child: Text(
+                      'Close',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final trips = _filteredTrips;
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
-      child: GlassAmbientBackdrop(
-        glowAlignment: const Alignment(0.75, -0.85),
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
-          slivers: [
-            CupertinoSliverNavigationBar(
-              largeTitle: Text(
-                'History',
-                style: TextStyle(color: colors.textPrimary),
-              ),
-              backgroundColor: colors.surface.withValues(alpha: 0.78),
-              border: Border(
-                bottom: BorderSide(color: colors.line, width: 0.5),
-              ),
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        slivers: [
+          CupertinoSliverNavigationBar(
+            largeTitle: Text(
+              'History',
+              style: TextStyle(color: colors.textPrimary),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
-                110,
-              ),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  // Summary capsule
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GlassSurface(
-                      tier: GlassTier.thin,
-                      borderRadius: BorderRadius.circular(24),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm + 2,
+            backgroundColor: colors.surface.withValues(alpha: 0.90),
+            border: Border(
+              bottom: BorderSide(color: colors.line, width: 0.5),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm + 4,
+              AppSpacing.md,
+              100,
+            ),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                // Compact monthly summary
+                Text(
+                  'This month · 3 rides · ₭ 185,000',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Native iOS segmented filter
+                SizedBox(
+                  width: double.infinity,
+                  child: CupertinoSlidingSegmentedControl<_HistoryFilter>(
+                    groupValue: _filter,
+                    backgroundColor: colors.cardSubtle,
+                    thumbColor: colors.surface,
+                    onValueChanged: (value) {
+                      if (value == null) return;
+                      setState(() => _filter = value);
+                    },
+                    children: {
+                      _HistoryFilter.all: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          'All',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            CupertinoIcons.calendar,
-                            size: 16,
-                            color: colors.brand,
+                      _HistoryFilter.completed: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          'Completed',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            'This month · 3 rides · ₭ 185,000',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textPrimary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                        ),
+                      ),
+                      _HistoryFilter.cancelled: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          'Cancelled',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
                           ),
-                        ],
+                        ),
+                      ),
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                if (trips.isEmpty)
+                  _EmptyHistoryState(
+                    filter: _filter,
+                    onStartRide: widget.onStartRide,
+                  )
+                else ...[
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.xs,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Text(
+                      'This week',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-
-                  // Grouped trips glass card
-                  GlassSurface(
-                    tier: GlassTier.regular,
-                    borderRadius: BorderRadius.circular(16),
-                    showShadow: true,
+                  Container(
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.line, width: 0.5),
+                    ),
                     child: Column(
                       children: [
-                        for (var i = 0; i < _sampleTrips.length; i++) ...[
-                          _TripRow(trip: _sampleTrips[i]),
-                          if (i < _sampleTrips.length - 1)
+                        for (var i = 0; i < trips.length; i++) ...[
+                          _TripRow(
+                            trip: trips[i],
+                            onTap: () => _showTripDetails(context, trips[i]),
+                          ),
+                          if (i < trips.length - 1)
                             Padding(
-                              padding: const EdgeInsets.only(
-                                left: AppSpacing.md,
-                              ),
+                              padding: const EdgeInsets.only(left: 56),
                               child: Container(
                                 height: 0.5,
                                 color: colors.line,
@@ -152,162 +387,315 @@ class HistoryPage extends StatelessWidget {
                       horizontal: AppSpacing.xs,
                     ),
                     child: Text(
-                      'Sample trips shown while ride history sync is mocked.',
+                      'Tap any trip to view receipt or repeat it. Sample data shown.',
                       style: TextStyle(
                         fontSize: 12,
                         color: colors.textMuted,
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-
-                  // Primary action back to Home
-                  Container(
-                    height: AppTouchTarget.primaryCta,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.button),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colors.brand.withValues(alpha: 0.28),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      color: colors.brand,
-                      borderRadius: BorderRadius.circular(AppRadius.button),
-                      onPressed: onStartRide,
-                      child: const Text(
-                        'Start a ride',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
+                ],
+              ]),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _TripRow extends StatelessWidget {
-  const _TripRow({required this.trip});
+  const _TripRow({
+    required this.trip,
+    required this.onTap,
+  });
 
   final _TripRecord trip;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final statusColor = trip.completed ? colors.success : colors.danger;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 68),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm + 6,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: colors.accentTint,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(
-                CupertinoIcons.car_detailed,
-                size: 18,
-                color: colors.brand,
+    return CupertinoButton(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + 4,
+      ),
+      minimumSize: const Size(double.infinity, 68),
+      onPressed: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: colors.cardSubtle,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              CupertinoIcons.car_detailed,
+              size: 17,
+              color: colors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm + 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  trip.dateLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  trip.route,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Text(
+                      trip.vehicle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 3.5,
+                      height: 3.5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      trip.completed
+                          ? CupertinoIcons.checkmark_circle_fill
+                          : CupertinoIcons.xmark_circle_fill,
+                      size: 13,
+                      color: statusColor,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      trip.statusLabel,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: statusColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            trip.fare,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Icon(
+            CupertinoIcons.chevron_forward,
+            size: 15,
+            color: colors.textMuted,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyHistoryState extends StatelessWidget {
+  const _EmptyHistoryState({
+    required this.filter,
+    required this.onStartRide,
+  });
+
+  final _HistoryFilter filter;
+  final VoidCallback onStartRide;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final title = switch (filter) {
+      _HistoryFilter.cancelled => 'No cancelled rides',
+      _HistoryFilter.completed => 'No completed rides',
+      _HistoryFilter.all => 'No rides yet',
+    };
+    final subtitle = switch (filter) {
+      _HistoryFilter.cancelled => 'Your cancelled trips will appear here.',
+      _HistoryFilter.completed => 'Completed trips will show up here.',
+      _HistoryFilter.all => 'Your ride history will appear once you book a ride.',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xxl,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.cardSubtle,
+            ),
+            child: Icon(
+              CupertinoIcons.clock,
+              size: 26,
+              color: colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs + 2),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14.5,
+              color: colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            width: double.infinity,
+            height: AppTouchTarget.primaryCta,
+            child: CupertinoButton(
+              padding: EdgeInsets.zero,
+              color: colors.brand,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              onPressed: onStartRide,
+              child: const Text(
+                'Start a ride',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm + 4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    trip.dateLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    trip.route,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      Text(
-                        trip.vehicle,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        width: 4,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colors.textMuted,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Icon(
-                        CupertinoIcons.checkmark_circle_fill,
-                        size: 13,
-                        color: colors.success,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        trip.status,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colors.success,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.completed});
+
+  final bool completed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final fg = completed ? colors.success : colors.danger;
+    final bg = completed ? colors.successTint : colors.dangerTint;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            completed
+                ? CupertinoIcons.checkmark_circle_fill
+                : CupertinoIcons.xmark_circle_fill,
+            size: 13,
+            color: fg,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            completed ? 'Completed' : 'Cancelled',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: fg,
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              trip.fare,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReceiptRow extends StatelessWidget {
+  const _ReceiptRow({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: emphasize ? 15 : 14,
+              fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
+              color: emphasize ? colors.textPrimary : colors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
               style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+                fontSize: emphasize ? 17 : 14,
+                fontWeight: emphasize ? FontWeight.w700 : FontWeight.w600,
                 color: colors.textPrimary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            const SizedBox(width: AppSpacing.xs),
-            Icon(
-              CupertinoIcons.chevron_forward,
-              size: 16,
-              color: colors.textMuted,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
