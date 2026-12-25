@@ -7,6 +7,7 @@ environment:
   sdk: ^3.13.2
 
 dependencies:
+  cupertino_icons: ^1.0.8
   dartz: ^0.10.1
   equatable: ^3.0.0
   flutter:
@@ -29,3 +30,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/welcome_bg.png

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -46,6 +47,20 @@ abstract final class AppTheme {
     const touchTarget = Size(AppTouchTarget.min, AppTouchTarget.min);
 
     return base.copyWith(
+      cupertinoOverrideTheme: CupertinoThemeData(
+        brightness: brightness,
+        primaryColor: palette.brand,
+        scaffoldBackgroundColor: palette.base,
+        barBackgroundColor: palette.surface.withAlpha(230),
+        textTheme: CupertinoTextThemeData(
+          primaryColor: palette.brand,
+          textStyle: TextStyle(
+            color: palette.textPrimary,
+            fontSize: 17,
+            decoration: TextDecoration.none,
+          ),
+        ),
+      ),
       textTheme: base.textTheme.apply(
         bodyColor: palette.textPrimary,
         displayColor: palette.textPrimary,

@@ -48,22 +48,15 @@ void main() {
     // User initial
     expect(find.text('A'), findsOneWidget);
 
-    // Search bar
+    // Search pill (Grab / Bolt pattern)
     expect(find.text('Where to?'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
 
-    // Greeting & sheet title
-    expect(find.text('GOOD EVENING, ALEX'), findsOneWidget);
-    expect(find.text('Where are you going?'), findsOneWidget);
-
-    // Saved places
+    // Clean saved places rows
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Maple St 24 · 12 min'), findsOneWidget);
     expect(find.text('Work'), findsOneWidget);
     expect(find.text('3rd Ave 88 · 24 min'), findsOneWidget);
-
-    // Action button & note
-    expect(find.text('Set pickup location'), findsOneWidget);
-    expect(find.text('4 drivers near Riverside Park'), findsOneWidget);
   });
 
   testWidgets('tapping a saved destination opens ride selection',

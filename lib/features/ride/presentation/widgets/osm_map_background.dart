@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/services/geocoding_service.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_glass.dart';
 
 /// Available map basemap styles without API key requirements.
 enum AppMapType {
@@ -312,27 +313,41 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
             onTap: (tapPosition, point) => _onMapTap(point),
           ),
           children: [
-            // 1. Clean basemap tile layer without watermark
+            // 1. Clean basemap tile layer (auto-adapts to light/dark mode)
             switch (_mapType) {
               AppMapType.streets => TileLayer(
-                  key: const ValueKey('streets_layer'),
-                  urlTemplate:
-                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.example.ride_booking',
+                  key: ValueKey(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'streets_dark_layer'
+                        : 'streets_light_layer',
+                  ),
+                  urlTemplate: Theme.of(context).brightness == Brightness.dark
+                      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
+                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  subdomains: Theme.of(context).brightness == Brightness.dark
+                      ? const ['a', 'b', 'c', 'd']
+                      : const [],
+                  userAgentPackageName: 'com.gogodriving.app',
                   maxZoom: 19,
                 ),
               AppMapType.satellite => TileLayer(
                   key: const ValueKey('satellite_layer'),
                   urlTemplate:
                       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                  userAgentPackageName: 'com.example.ride_booking',
+                  userAgentPackageName: 'com.gogodriving.app',
                   maxZoom: 19,
                 ),
               AppMapType.clean => TileLayer(
-                  key: const ValueKey('clean_layer'),
-                  urlTemplate:
-                      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-                  userAgentPackageName: 'com.example.ride_booking',
+                  key: ValueKey(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'clean_dark_layer'
+                        : 'clean_light_layer',
+                  ),
+                  urlTemplate: Theme.of(context).brightness == Brightness.dark
+                      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
+                      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+                  subdomains: const ['a', 'b', 'c', 'd'],
+                  userAgentPackageName: 'com.gogodriving.app',
                   maxZoom: 19,
                 ),
             },
@@ -512,75 +527,62 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
           ],
         ),
 
-        // Floating map controls (Layer Switcher & Recenter GPS)
+        // Apple Maps-style single Floating Glass Pill (Layer + Recenter GPS)
         Positioned(
           right: 16,
-          bottom: widget.destinationPoint != null ? 370 : 310,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Map layer toggle
-              InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: _cycleMapType,
-                child: Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.line),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1A0F172A),
-                        blurRadius: 12,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
+          bottom: widget.destinationPoint != null ? 390 : 285,
+          child: GlassSurface(
+            tier: GlassTier.thin,
+            borderRadius: BorderRadius.circular(18),
+            showShadow: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(18),
                   ),
-                  child: Icon(
-                    _mapType == AppMapType.satellite
-                        ? Icons.satellite_alt_rounded
-                        : Icons.layers_rounded,
-                    color: _mapType == AppMapType.satellite
-                        ? AppColors.accent
-                        : AppColors.textPrimary,
-                    size: 22,
+                  onTap: _cycleMapType,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(
+                      _mapType == AppMapType.satellite
+                          ? Icons.satellite_alt_rounded
+                          : Icons.layers_rounded,
+                      color: _mapType == AppMapType.satellite
+                          ? AppColors.of(context).accent
+                          : AppColors.of(context).textPrimary,
+                      size: 21,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              // Recenter GPS button
-              InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: _recenter,
-                child: Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.line),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1A0F172A),
-                        blurRadius: 12,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
+                Container(
+                  width: 28,
+                  height: 0.5,
+                  color: AppColors.of(context).line,
+                ),
+                InkWell(
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(18),
                   ),
-                  child: Icon(
-                    _followUser
-                        ? Icons.my_location_rounded
-                        : Icons.location_searching_rounded,
-                    color: _followUser
-                        ? AppColors.accent
-                        : AppColors.textSecondary,
-                    size: 22,
+                  onTap: _recenter,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(
+                      _followUser
+                          ? Icons.my_location_rounded
+                          : Icons.location_searching_rounded,
+                      color: _followUser
+                          ? AppColors.of(context).accent
+                          : AppColors.of(context).textSecondary,
+                      size: 21,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,18 +35,19 @@ void main() {
       (tester) async {
     await tester.pumpWidget(wrap());
 
-    expect(find.text('Create account'), findsNWidgets(2)); // Title & button
+    expect(find.text('Create account'), findsNWidgets(3)); // Nav, title, button
     expect(find.text('Full name (optional)'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Confirm password'), findsOneWidget);
+    expect(find.byKey(const Key('register_submit_button')), findsOneWidget);
   });
 
   testWidgets('shows validation errors when submitting invalid email/password',
       (tester) async {
     await tester.pumpWidget(wrap());
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Create account'));
+    await tester.tap(find.byKey(const Key('register_submit_button')));
     await tester.pump();
 
     expect(find.text('Email is required'), findsOneWidget);
@@ -55,13 +57,13 @@ void main() {
   testWidgets('validates password mismatch and length', (tester) async {
     await tester.pumpWidget(wrap());
 
-    final fields = find.byType(TextFormField);
+    final fields = find.byType(CupertinoTextFormFieldRow);
     // fields: 0 = name, 1 = email, 2 = password, 3 = confirm
     await tester.enterText(fields.at(1), 'user@test.com');
     await tester.enterText(fields.at(2), '123');
     await tester.enterText(fields.at(3), '123456');
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Create account'));
+    await tester.tap(find.byKey(const Key('register_submit_button')));
     await tester.pump();
 
     expect(find.text('Password must be at least 6 characters'), findsOneWidget);

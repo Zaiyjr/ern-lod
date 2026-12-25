@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/config/app_flavor.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
-import 'features/auth/presentation/pages/home_page.dart';
+import 'features/shell/presentation/pages/main_shell_page.dart';
 import 'injection_container.dart';
 
 /// Root widget: provides [AuthBloc] and routes on its state.
@@ -39,14 +41,24 @@ class _RideBookingAppState extends State<RideBookingApp> {
     return BlocProvider.value(
       value: _authBloc,
       child: MaterialApp(
-        title: 'Ride Booking',
+        title: AppConfig.current.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
+        builder: (context, child) {
+          return DefaultTextStyle(
+            style: TextStyle(
+              color: AppColors.of(context).textPrimary,
+              fontSize: 17,
+              decoration: TextDecoration.none,
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) => switch (state) {
-            AuthAuthenticated() => const HomePage(),
+            AuthAuthenticated() => const MainShellPage(),
             AuthInitial() || AuthLoading() => const _SplashView(),
             _ => const AuthPage(),
           },

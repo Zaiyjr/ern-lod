@@ -17,6 +17,7 @@ class RideSelectionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -33,7 +34,7 @@ class RideSelectionPanel extends StatelessWidget {
             fontSize: 22,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
         ),
         const SizedBox(height: 4),
@@ -41,15 +42,15 @@ class RideSelectionPanel extends StatelessWidget {
           'Fares are estimates in Lao kip.',
           style: TextStyle(
             fontSize: 12.5,
-            color: AppColors.textSecondary,
+            color: colors.textSecondary,
           ),
         ),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.cardSubtle,
+            color: colors.cardSubtle.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.line),
+            border: Border.all(color: colors.line),
           ),
           child: Column(
             children: [
@@ -85,12 +86,13 @@ class _RouteRecapRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: colors.line),
       ),
       child: Row(
         children: [
@@ -104,7 +106,7 @@ class _RouteRecapRow extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -115,7 +117,7 @@ class _RouteRecapRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -125,7 +127,7 @@ class _RouteRecapRow extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -136,7 +138,7 @@ class _RouteRecapRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
               ],
@@ -145,10 +147,10 @@ class _RouteRecapRow extends StatelessWidget {
           const SizedBox(width: 12),
           TextButton(
             onPressed: onChange,
-            child: const Text(
+            child: Text(
               'Change',
               style: TextStyle(
-                color: AppColors.accent,
+                color: colors.accent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -179,10 +181,11 @@ class _CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: selected ? AppColors.accentTint : Colors.transparent,
+        color: selected ? colors.accentTint : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
       ),
       child: InkWell(
@@ -196,11 +199,11 @@ class _CategoryRow extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: colors.surface.withValues(alpha: 0.72),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.line),
+                  border: Border.all(color: colors.line),
                 ),
-                child: Icon(_icon, color: AppColors.accent, size: 20),
+                child: Icon(_icon, color: colors.accent, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -212,7 +215,7 @@ class _CategoryRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -220,7 +223,7 @@ class _CategoryRow extends StatelessWidget {
                       'Arrival in ${category.etaWindow}',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -232,7 +235,7 @@ class _CategoryRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: selected ? AppColors.accent : AppColors.textPrimary,
+                  color: selected ? colors.accent : colors.textPrimary,
                   fontFeatures: const [
                     FontFeature.tabularFigures(),
                   ],
@@ -251,6 +254,7 @@ class _ConfirmButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final state = context.watch<RideBloc>().state;
     final category = state is RideSelecting ? state.category : RideCategory.standard;
 
@@ -258,7 +262,7 @@ class _ConfirmButton extends StatelessWidget {
       height: 52,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.brand,
+          backgroundColor: colors.brand,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
