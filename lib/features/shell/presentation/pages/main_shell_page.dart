@@ -39,7 +39,10 @@ class _MainShellPageState extends State<MainShellPage> {
           index: _selectedIndex,
           children: [
             HomePage(rideBloc: widget.rideBloc),
-            HistoryPage(onStartRide: () => _selectTab(0)),
+            HistoryPage(
+              onStartRide: () => _selectTab(0),
+              onRepeatTrip: (_) => _selectTab(0),
+            ),
             const AccountPage(),
           ],
         ),
