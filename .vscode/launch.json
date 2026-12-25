@@ -6,14 +6,20 @@
       "request": "launch",
       "type": "dart",
       "program": "lib/main_dev.dart",
-      "args": ["--flavor", "dev"]
+      "args": ["--flavor", "dev"],
+      "env": {
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:${env:PATH}"
+      }
     },
     {
       "name": "GoGoDriving (Prod)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main_prod.dart",
-      "args": ["--flavor", "prod"]
+      "args": ["--flavor", "prod"],
+      "env": {
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:${env:PATH}"
+      }
     }
   ]
 }
