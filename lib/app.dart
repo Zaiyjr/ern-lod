@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'core/config/app_flavor.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
@@ -40,7 +41,7 @@ class _RideBookingAppState extends State<RideBookingApp> {
     return BlocProvider.value(
       value: _authBloc,
       child: MaterialApp(
-        title: 'GoGoDriving',
+        title: AppConfig.current.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,

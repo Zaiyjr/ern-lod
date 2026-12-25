@@ -6,7 +6,7 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>CFBundleDisplayName</key>
+	<key>$(APP_DISPLAY_NAME)</key>
 	<string>GoGoDriving</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
@@ -71,6 +71,4 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>GoGoDriving needs your real-time location to track ride pickup accurately.</string>
 </dict>
-
-
 </plist>

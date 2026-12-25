@@ -48,18 +48,13 @@ void main() {
     // User initial
     expect(find.text('A'), findsOneWidget);
 
-    // Search bar
+    // Search bar inside floating glass card
     expect(find.text('Where to?'), findsOneWidget);
 
-    // Greeting & sheet title
-    expect(find.text('GOOD EVENING, ALEX'), findsOneWidget);
-    expect(find.text('Where are you going?'), findsOneWidget);
-
-    // Saved places
+    // Horizontal quick destination chips
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Maple St 24 · 12 min'), findsOneWidget);
     expect(find.text('Work'), findsOneWidget);
-    expect(find.text('3rd Ave 88 · 24 min'), findsOneWidget);
+    expect(find.text('Airport'), findsOneWidget);
 
     // Action button & note
     expect(find.text('Set pickup location'), findsOneWidget);

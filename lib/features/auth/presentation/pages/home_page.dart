@@ -1,9 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_glass.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../ride/presentation/bloc/ride_bloc.dart';
 import '../../../ride/presentation/bloc/ride_event.dart';
@@ -102,7 +104,7 @@ class _HomePageViewState extends State<_HomePageView> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.base,
+        backgroundColor: AppColors.of(context).base,
         body: Stack(
           children: [
             // 1. Interactive OpenStreetMap background
@@ -146,69 +148,55 @@ class _HomePageViewState extends State<_HomePageView> {
                                 onTap: () => context
                                     .read<RideBloc>()
                                     .add(const RideDestinationCleared()),
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.line),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x140F172A),
-                                        blurRadius: 10,
-                                        offset: Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    size: 18,
-                                    color: AppColors.textPrimary,
+                                child: GlassSurface(
+                                  tier: GlassTier.thin,
+                                  borderRadius: BorderRadius.circular(16),
+                                  showShadow: true,
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      size: 18,
+                                      color: AppColors.of(context).textPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               // Floating destination pill
                               Expanded(
-                                child: Container(
-                                  height: 44,
+                                child: GlassSurface(
+                                  tier: GlassTier.thin,
+                                  borderRadius: BorderRadius.circular(16),
+                                  showShadow: true,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 16),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withAlpha(245),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.line),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x0D0F172A),
-                                        blurRadius: 12,
-                                        offset: Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  alignment: Alignment.centerLeft,
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.place_rounded,
-                                        color: AppColors.accent,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          rideState.destination,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: AppColors.textPrimary,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 14,
+                                  child: SizedBox(
+                                    height: 44,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.place_rounded,
+                                          color: AppColors.of(context).accent,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            rideState.destination,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: AppColors.of(context)
+                                                  .textPrimary,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -294,44 +282,40 @@ class _HomePageViewState extends State<_HomePageView> {
                               ),
                               const SizedBox(width: 10),
 
-                              // "Where to?" searchbar
+                              // Live Pickup Pill (Apple Maps / iOS 26 style)
                               Expanded(
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(18),
-                                  onTap: () => _selectDestination(
-                                    context,
-                                    'Maple St 24',
-                                  ),
-                                  child: Container(
-                                    height: 50,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withAlpha(245),
-                                      borderRadius: BorderRadius.circular(18),
-                                      border: Border.all(color: AppColors.line),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x0D0F172A),
-                                          blurRadius: 16,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Row(
+                                child: GlassSurface(
+                                  tier: GlassTier.thin,
+                                  borderRadius: BorderRadius.circular(22),
+                                  showShadow: true,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14),
+                                  child: SizedBox(
+                                    height: 44,
+                                    child: Row(
                                       children: [
-                                        Icon(
-                                          Icons.search,
-                                          color: AppColors.accent,
-                                          size: 22,
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color:
+                                                AppColors.of(context).success,
+                                          ),
                                         ),
-                                        SizedBox(width: 10),
-                                        Text(
-                                          'Where to?',
-                                          style: TextStyle(
-                                            color: AppColors.textSecondary,
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w600,
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _pickupAddress ??
+                                                'Locating your pickup address…',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: AppColors.of(context)
+                                                  .textPrimary,
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -345,38 +329,33 @@ class _HomePageViewState extends State<_HomePageView> {
                               InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: _showNotificationNotice,
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withAlpha(245),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.line),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x0D0F172A),
-                                        blurRadius: 12,
-                                        offset: Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.notifications_none,
-                                        color: AppColors.textPrimary,
-                                        size: 22,
-                                      ),
-                                      Positioned(
-                                        top: 10,
-                                        right: 10,
-                                        child: CircleAvatar(
-                                          radius: 4,
-                                          backgroundColor: AppColors.warning,
+                                child: GlassSurface(
+                                  tier: GlassTier.thin,
+                                  borderRadius: BorderRadius.circular(16),
+                                  showShadow: true,
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.notifications_none,
+                                          color:
+                                              AppColors.of(context).textPrimary,
+                                          size: 22,
                                         ),
-                                      ),
-                                    ],
+                                        Positioned(
+                                          top: 10,
+                                          right: 10,
+                                          child: CircleAvatar(
+                                            radius: 4,
+                                            backgroundColor:
+                                                AppColors.of(context).warning,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -392,22 +371,13 @@ class _HomePageViewState extends State<_HomePageView> {
 
                   const Spacer(),
 
-                  // 3. Bottom sheet, driven by the ride lifecycle state
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x1F0F172A),
-                          blurRadius: 36,
-                          offset: Offset(0, -10),
-                        ),
-                      ],
-                    ),
+                  // 3. Floating Liquid Glass Sheet Card (10pt above Tab Bar)
+                  GlassSurface(
+                    tier: GlassTier.thick,
+                    borderRadius: BorderRadius.circular(26),
+                    showShadow: true,
+                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 74),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -415,11 +385,11 @@ class _HomePageViewState extends State<_HomePageView> {
                         Center(
                           child: Container(
                             width: 36,
-                            height: 5,
+                            height: 4,
                             margin: const EdgeInsets.only(bottom: 12),
                             decoration: BoxDecoration(
-                              color: AppColors.lineStrong,
-                              borderRadius: BorderRadius.circular(2.5),
+                              color: AppColors.of(context).lineStrong,
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
                         ),
@@ -469,137 +439,114 @@ class _IdleSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthBloc>().state;
-    final user = switch (authState) {
-      AuthAuthenticated(:final user) => user,
-      _ => null,
-    };
-    final rawName = user?.displayName ?? user?.email ?? 'Alex';
-    final firstName = rawName.split(' ').first.split('@').first;
+    final colors = AppColors.of(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Eyebrow greeting
-        Text(
-          'GOOD EVENING, ${firstName.toUpperCase()}',
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.4,
-            color: AppColors.textMuted,
+        // Search pill inside the floating glass sheet
+        InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => onSelectDestination('Maple St 24'),
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: colors.cardSubtle.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: colors.line),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  CupertinoIcons.search,
+                  color: colors.brand,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Where to?',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 12),
 
-        // Title
-        const Text(
-          'Where are you going?',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Saved places rows (Home & Work)
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.cardSubtle,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: Column(
+        // Horizontal quick-destination chips (Home · Work · Airport)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
             children: [
-              _DestinationRow(
-                icon: Icons.home_rounded,
+              _QuickPlaceChip(
+                icon: CupertinoIcons.house_fill,
                 title: 'Home',
-                subtitle: 'Maple St 24 · 12 min',
+                eta: '12 min',
                 onTap: () => onSelectDestination('Maple St 24'),
               ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.line,
-              ),
-              _DestinationRow(
-                icon: Icons.work_rounded,
+              const SizedBox(width: 8),
+              _QuickPlaceChip(
+                icon: CupertinoIcons.briefcase_fill,
                 title: 'Work',
-                subtitle: '3rd Ave 88 · 24 min',
+                eta: '24 min',
                 onTap: () => onSelectDestination('3rd Ave 88'),
+              ),
+              const SizedBox(width: 8),
+              _QuickPlaceChip(
+                icon: CupertinoIcons.airplane,
+                title: 'Airport',
+                eta: '18 min',
+                onTap: () => onSelectDestination('Wattay Airport'),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
 
-        // Real-time pickup address resolved from the rider's GPS position
-        Row(
-          children: [
-            const Icon(
-              Icons.near_me_rounded,
-              size: 16,
-              color: AppColors.accent,
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                pickupAddress != null
-                    ? 'Departing from $pickupAddress'
-                    : 'Locating your pickup address…',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        // CTA button — one primary action per state
+        // Primary CTA button (50pt, Solid Brand Red)
         SizedBox(
           height: 50,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.brand,
+              backgroundColor: colors.brand,
               foregroundColor: Colors.white,
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             onPressed: () => onSelectDestination('Riverside Park'),
             child: const Text(
               'Set pickup location',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // Drivers status note
-        const Center(
+        // Compact drivers status note
+        Center(
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.success,
-                size: 15,
+                CupertinoIcons.checkmark_circle_fill,
+                color: colors.success,
+                size: 14,
               ),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(
                 '4 drivers near Riverside Park',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                 ),
               ),
             ],
@@ -610,77 +557,57 @@ class _IdleSheetBody extends StatelessWidget {
   }
 }
 
-class _DestinationRow extends StatelessWidget {
-  const _DestinationRow({
+class _QuickPlaceChip extends StatelessWidget {
+  const _QuickPlaceChip({
     required this.icon,
     required this.title,
-    required this.subtitle,
+    required this.eta,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String eta;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colors.line),
+        ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.line),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x0A0F172A),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Icon(
-                icon,
-                color: AppColors.accent,
-                size: 20,
+            Icon(
+              icon,
+              size: 16,
+              color: colors.brand,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: colors.textPrimary,
               ),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+            const SizedBox(width: 5),
+            Text(
+              '· $eta',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: colors.textSecondary,
               ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textMuted,
-              size: 22,
             ),
           ],
         ),

@@ -36,6 +36,7 @@ class _RouteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Text.rich(
       TextSpan(
         children: [
@@ -43,7 +44,7 @@ class _RouteRow extends StatelessWidget {
             text: 'From ',
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -51,7 +52,7 @@ class _RouteRow extends StatelessWidget {
             text: '$pickup ',
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -59,7 +60,7 @@ class _RouteRow extends StatelessWidget {
             text: 'to ',
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -67,7 +68,7 @@ class _RouteRow extends StatelessWidget {
             text: destination,
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -85,6 +86,7 @@ class _MatchingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final ride = rideOf(context.watch<RideBloc>().state);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,10 +95,10 @@ class _MatchingBody extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.search_rounded,
               size: 18,
-              color: AppColors.accent,
+              color: colors.accent,
             ),
             const SizedBox(width: 8),
             Text(
@@ -104,7 +106,7 @@ class _MatchingBody extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ],
@@ -117,9 +119,9 @@ class _MatchingBody extends StatelessWidget {
           height: 52,
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              side: const BorderSide(color: AppColors.dangerTint),
-              backgroundColor: AppColors.dangerTint,
+              foregroundColor: colors.danger,
+              side: BorderSide(color: colors.dangerTint),
+              backgroundColor: colors.dangerTint,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -168,6 +170,7 @@ class _PulseHeaderState extends State<_PulseHeader>
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return FadeTransition(
       opacity: _controller,
       child: Text(
@@ -176,7 +179,7 @@ class _PulseHeaderState extends State<_PulseHeader>
           fontSize: 22,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.4,
-          color: AppColors.textPrimary,
+          color: colors.textPrimary,
         ),
       ),
     );
@@ -193,6 +196,7 @@ class _DriverBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final driver = ride.driver!;
     final headline = tracking
         ? 'Pickup in ${ride.etaMinutes ?? 3} min'
@@ -210,32 +214,32 @@ class _DriverBody extends StatelessWidget {
             fontSize: 22,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(height: 4),
         Text(
           subline,
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: colors.textSecondary),
         ),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: colors.surface.withValues(alpha: 0.65),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.line),
+            border: Border.all(color: colors.line),
           ),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: AppColors.accentTint,
+                backgroundColor: colors.accentTint,
                 child: Text(
                   driver.name.substring(0, 1),
-                  style: const TextStyle(
-                    color: AppColors.accent,
+                  style: TextStyle(
+                    color: colors.accent,
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                   ),
@@ -251,7 +255,7 @@ class _DriverBody extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -259,7 +263,7 @@ class _DriverBody extends StatelessWidget {
                       '${driver.vehicle} · ${driver.plate}',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -274,9 +278,9 @@ class _DriverBody extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.accent,
-                  side: BorderSide(color: AppColors.lineStrong),
-                  backgroundColor: AppColors.surface,
+                  foregroundColor: colors.accent,
+                  side: BorderSide(color: colors.lineStrong),
+                  backgroundColor: colors.surface.withValues(alpha: 0.65),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -295,9 +299,9 @@ class _DriverBody extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.accent,
-                  side: BorderSide(color: AppColors.lineStrong),
-                  backgroundColor: AppColors.surface,
+                  foregroundColor: colors.accent,
+                  side: BorderSide(color: colors.lineStrong),
+                  backgroundColor: colors.surface.withValues(alpha: 0.65),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -319,9 +323,9 @@ class _DriverBody extends StatelessWidget {
           height: 52,
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              backgroundColor: AppColors.dangerTint,
-              side: const BorderSide(color: AppColors.dangerTint),
+              foregroundColor: colors.danger,
+              backgroundColor: colors.dangerTint,
+              side: BorderSide(color: colors.dangerTint),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -344,8 +348,10 @@ class _DriverBody extends StatelessWidget {
   /// builds on the root navigator, outside this BlocProvider.
   Future<void> _confirmCancel(BuildContext context) async {
     final rideBloc = context.read<RideBloc>();
+    final colors = AppColors.of(context);
     await showModalBottomSheet<void>(
       context: context,
+      backgroundColor: colors.surface,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
@@ -359,7 +365,7 @@ class _DriverBody extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -367,9 +373,9 @@ class _DriverBody extends StatelessWidget {
                 height: 50,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger,
-                    backgroundColor: AppColors.dangerTint,
-                    side: BorderSide(color: AppColors.dangerTint),
+                    foregroundColor: colors.danger,
+                    backgroundColor: colors.dangerTint,
+                    side: BorderSide(color: colors.dangerTint),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -378,12 +384,12 @@ class _DriverBody extends StatelessWidget {
                     Navigator.of(sheetContext).pop();
                     rideBloc.add(const RideCancelRequested());
                   },
-                  child: const Text(
+                  child: Text(
                     'Cancel ride',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.danger,
+                      color: colors.danger,
                     ),
                   ),
                 ),
@@ -393,9 +399,9 @@ class _DriverBody extends StatelessWidget {
                 height: 50,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.brand,
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(color: AppColors.lineStrong),
+                    foregroundColor: colors.brand,
+                    backgroundColor: colors.surface,
+                    side: BorderSide(color: colors.lineStrong),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -423,6 +429,7 @@ class _SummaryBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final completed = ride.status == RideStatus.completed;
     final headline = completed ? 'Ride completed' : 'Ride cancelled';
 
@@ -433,7 +440,7 @@ class _SummaryBody extends StatelessWidget {
           children: [
             Icon(
               completed ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-              color: completed ? AppColors.success : AppColors.warning,
+              color: completed ? colors.success : colors.warning,
               size: 24,
             ),
             const SizedBox(width: 10),
@@ -443,7 +450,7 @@ class _SummaryBody extends StatelessWidget {
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
           ],
@@ -452,9 +459,9 @@ class _SummaryBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.cardSubtle,
+            color: colors.cardSubtle.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.line),
+            border: Border.all(color: colors.line),
           ),
           child: Column(
             children: [
@@ -473,7 +480,7 @@ class _SummaryBody extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.brand,
+              backgroundColor: colors.brand,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -506,13 +513,14 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 13, color: colors.textSecondary),
           ),
           const Spacer(),
           Text(
@@ -520,7 +528,7 @@ class _SummaryRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
             ),
           ),

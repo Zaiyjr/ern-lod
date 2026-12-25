@@ -29,6 +29,20 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "env"
+
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "GoGoDriving Dev")
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "GoGoDriving")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
