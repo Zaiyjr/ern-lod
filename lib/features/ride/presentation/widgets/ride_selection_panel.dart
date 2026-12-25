@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../account/presentation/bloc/account_bloc.dart';
 import '../../domain/entities/ride_category.dart';
 import '../bloc/ride_bloc.dart';
 import '../bloc/ride_event.dart';
@@ -259,8 +258,6 @@ class _ConfirmButton extends StatelessWidget {
     final colors = AppColors.of(context);
     final state = context.watch<RideBloc>().state;
     final category = state is RideSelecting ? state.category : RideCategory.standard;
-    final paymentMethod =
-        AccountBloc.watchData(context)?.paymentMethod ?? 'Cash';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,7 +273,7 @@ class _ConfirmButton extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Paying with $paymentMethod',
+                'Pay driver directly · Cash or QR',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

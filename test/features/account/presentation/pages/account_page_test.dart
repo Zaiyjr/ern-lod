@@ -56,8 +56,7 @@ void main() {
 
     expect(find.text('Account'), findsWidgets);
     expect(find.text('Alex Rider'), findsOneWidget);
-    expect(find.text('Payment method'), findsOneWidget);
-    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('Payment method'), findsNothing);
     expect(find.text('Saved places'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Help & safety'), findsOneWidget);
@@ -82,22 +81,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('May Vong'), findsOneWidget);
-  });
-
-  testWidgets('updates default payment method from action sheet',
-      (tester) async {
-    final authBloc = createAuthBloc();
-    final accountBloc = AccountBloc(repository: InMemoryAccountRepository());
-    await tester.pumpWidget(wrap(authBloc, accountBloc));
-
-    await tester.tap(find.text('Payment method'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('BCEL OnePay'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('BCEL OnePay'), findsOneWidget);
-    expect(accountBloc.state.data.paymentMethod, 'BCEL OnePay');
   });
 
   testWidgets('switches appearance in pushed SettingsPage', (tester) async {
