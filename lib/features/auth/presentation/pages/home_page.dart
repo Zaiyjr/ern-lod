@@ -6,6 +6,8 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_glass.dart';
+import '../../../account/data/repositories/in_memory_account_repository.dart';
+import '../../../account/presentation/bloc/account_bloc.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../ride/presentation/bloc/ride_bloc.dart';
 import '../../../ride/presentation/bloc/ride_event.dart';
@@ -351,9 +353,7 @@ class _HomePageViewState extends State<_HomePageView> {
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(24),
                           ),
-                          border: Border(
-                            top: BorderSide(color: colors.line, width: 0.5),
-                          ),
+                          border: Border.all(color: colors.line, width: 0.5),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(
@@ -423,6 +423,11 @@ class _IdleSheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final places = AccountBloc.watchData(context)?.savedPlaces ??
+        InMemoryAccountRepository.defaultData.savedPlaces;
+    final visiblePlaces = places.take(2).toList();
+    final primaryAddress =
+        visiblePlaces.isNotEmpty ? visiblePlaces.first.address : 'Maple St 24';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -431,7 +436,7 @@ class _IdleSheetBody extends StatelessWidget {
         // Prominent "Where to?" search pill + "Now ▾" chip
         InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => onSelectDestination('Maple St 24'),
+          onTap: () => onSelectDestination(primaryAddress),
           child: Container(
             height: 52,
             padding: const EdgeInsets.only(left: 14, right: 8),
@@ -496,23 +501,25 @@ class _IdleSheetBody extends StatelessWidget {
         ),
         const SizedBox(height: 8),
 
-        // Exactly two clean hairline-separated saved places rows
-        _SavedPlaceRow(
-          icon: CupertinoIcons.house_fill,
-          title: 'Home',
-          subtitle: 'Maple St 24 · 12 min',
-          onTap: () => onSelectDestination('Maple St 24'),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 52),
-          child: Container(height: 0.5, color: colors.line),
-        ),
-        _SavedPlaceRow(
-          icon: CupertinoIcons.briefcase_fill,
-          title: 'Work',
-          subtitle: '3rd Ave 88 · 24 min',
-          onTap: () => onSelectDestination('3rd Ave 88'),
-        ),
+        // Clean hairline-separated saved places rows (synced with Account)
+        for (var i = 0; i < visiblePlaces.length; i++) ...[
+          _SavedPlaceRow(
+            icon: visiblePlaces[i].id == 'work'
+                ? CupertinoIcons.briefcase_fill
+                : visiblePlaces[i].id == 'home'
+                    ? CupertinoIcons.house_fill
+                    : CupertinoIcons.placemark_fill,
+            title: visiblePlaces[i].label,
+            subtitle:
+                '${visiblePlaces[i].address} · ${visiblePlaces[i].etaMinutes} min',
+            onTap: () => onSelectDestination(visiblePlaces[i].address),
+          ),
+          if (i < visiblePlaces.length - 1)
+            Padding(
+              padding: const EdgeInsets.only(left: 52),
+              child: Container(height: 0.5, color: colors.line),
+            ),
+        ],
       ],
     );
   }

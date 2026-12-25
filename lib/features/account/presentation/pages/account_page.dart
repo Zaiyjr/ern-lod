@@ -6,21 +6,27 @@ import '../../../../core/config/app_flavor.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/entities/account_settings.dart';
+import '../bloc/account_bloc.dart';
+import 'edit_profile_page.dart';
+import 'safety_page.dart';
+import 'saved_places_page.dart';
+import 'settings_page.dart';
 
 /// Full-page Account view (no map, no bottom sheet) styled as native iOS
-/// Settings inset-grouped sections (`design.md` v4.0).
-class AccountPage extends StatefulWidget {
+/// Settings inset-grouped sections, backed by [AccountBloc] (`design.md` v4.0).
+class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
 
-  @override
-  State<AccountPage> createState() => _AccountPageState();
-}
+  void _push(BuildContext context, Widget page) {
+    Navigator.of(context).push(
+      CupertinoPageRoute<void>(builder: (_) => page),
+    );
+  }
 
-class _AccountPageState extends State<AccountPage> {
-  String _paymentMethod = 'Cash';
-
-  void _pickPaymentMethod(BuildContext context) {
-    final options = const ['Cash', 'BCEL OnePay', 'Card'];
+  void _pickPaymentMethod(BuildContext context, String current) {
+    final bloc = AccountBloc.maybeOf(context);
+    const options = ['Cash', 'BCEL OnePay', 'Card'];
     showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
@@ -29,199 +35,16 @@ class _AccountPageState extends State<AccountPage> {
           for (final option in options)
             CupertinoActionSheetAction(
               onPressed: () {
-                setState(() => _paymentMethod = option);
+                bloc?.add(AccountPaymentMethodUpdated(option));
                 Navigator.of(sheetContext).pop();
               },
-              child: Text(
-                option == _paymentMethod ? '$option ✓' : option,
-              ),
+              child: Text(option == current ? '$option ✓' : option),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           isDefaultAction: true,
           onPressed: () => Navigator.of(sheetContext).pop(),
           child: const Text('Cancel'),
-        ),
-      ),
-    );
-  }
-
-  void _showSavedPlaces(BuildContext context) {
-    _showInfoSheet(
-      context,
-      title: 'Saved places',
-      rows: const [
-        _SheetInfoItem(
-          icon: CupertinoIcons.house_fill,
-          title: 'Home',
-          subtitle: 'Maple St 24, Vientiane',
-        ),
-        _SheetInfoItem(
-          icon: CupertinoIcons.briefcase_fill,
-          title: 'Work',
-          subtitle: '3rd Ave 88, Vientiane',
-        ),
-      ],
-    );
-  }
-
-  void _showHelpAndSafety(BuildContext context) {
-    _showInfoSheet(
-      context,
-      title: 'Help & safety',
-      rows: const [
-        _SheetInfoItem(
-          icon: CupertinoIcons.phone_fill,
-          title: 'Police emergency',
-          subtitle: 'Call 1191',
-        ),
-        _SheetInfoItem(
-          icon: CupertinoIcons.heart_fill,
-          title: 'Ambulance / Rescue',
-          subtitle: 'Call 1195',
-        ),
-        _SheetInfoItem(
-          icon: CupertinoIcons.chat_bubble_2_fill,
-          title: 'GoGoDriving Support',
-          subtitle: 'support@gogodriving.la',
-        ),
-      ],
-    );
-  }
-
-  void _showInfoSheet(
-    BuildContext context, {
-    required String title,
-    required List<_SheetInfoItem> rows,
-  }) {
-    final colors = AppColors.of(context);
-    showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetContext) => Container(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: colors.line, width: 0.5)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm + 2,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colors.lineStrong,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  decoration: BoxDecoration(
-                    color: colors.base,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: colors.line, width: 0.5),
-                  ),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < rows.length; i++) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.sm + 4,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: colors.cardSubtle,
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Icon(
-                                  rows[i].icon,
-                                  size: 17,
-                                  color: colors.brand,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.sm + 4),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      rows[i].title,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                    Text(
-                                      rows[i].subtitle,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (i < rows.length - 1)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 58),
-                            child: Container(height: 0.5, color: colors.line),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  height: AppTouchTarget.min,
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    color: colors.cardSubtle,
-                    borderRadius: BorderRadius.circular(AppRadius.button),
-                    onPressed: () => Navigator.of(sheetContext).pop(),
-                    child: Text(
-                      'Done',
-                      style: TextStyle(
-                        color: colors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
@@ -259,12 +82,26 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final authState = context.watch<AuthBloc>().state;
-    final user = authState is AuthAuthenticated ? authState.user : null;
-    final displayName = (user?.displayName?.trim().isNotEmpty ?? false)
-        ? user!.displayName!.trim()
-        : 'GoGoDriving Rider';
-    final email = user?.email ?? 'Not signed in';
+    final authUser = authState is AuthAuthenticated ? authState.user : null;
+    final accountData = AccountBloc.watchData(context);
+
+    final displayName = (accountData?.profile.displayName.isNotEmpty ?? false)
+        ? accountData!.profile.displayName
+        : (authUser?.displayName?.trim().isNotEmpty ?? false)
+            ? authUser!.displayName!.trim()
+            : 'GoGoDriving Rider';
+    final subtitle = (accountData?.profile.phone.isNotEmpty ?? false)
+        ? accountData!.profile.phone
+        : (authUser?.email ?? 'Not signed in');
     final initial = displayName.substring(0, 1).toUpperCase();
+
+    final paymentMethod = accountData?.paymentMethod ?? 'Cash';
+    final savedPlacesSummary = accountData == null
+        ? 'Home, Work'
+        : accountData.savedPlaces.take(2).map((p) => p.label).join(', ');
+    final appearanceLabel =
+        (accountData?.appearance ?? AppAppearance.system).label;
+    final languageLabel = (accountData?.language ?? AppLanguage.english).label;
     final versionLabel =
         'GoGoDriving · v0.1.0${AppConfig.current.isDev ? ' (Dev)' : ''}';
 
@@ -294,10 +131,12 @@ class _AccountPageState extends State<AccountPage> {
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // Profile card
+                // Profile card (taps to EditProfilePage)
                 _GroupedCard(
-                  child: Padding(
+                  child: CupertinoButton(
+                    key: const Key('account_profile_card'),
                     padding: const EdgeInsets.all(AppSpacing.md),
+                    onPressed: () => _push(context, const EditProfilePage()),
                     child: Row(
                       children: [
                         Container(
@@ -332,10 +171,13 @@ class _AccountPageState extends State<AccountPage> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                email,
+                                subtitle,
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: colors.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                             ],
@@ -361,6 +203,12 @@ class _AccountPageState extends State<AccountPage> {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              CupertinoIcons.chevron_forward,
+                              size: 15,
+                              color: colors.textMuted,
+                            ),
                           ],
                         ),
                       ],
@@ -376,8 +224,8 @@ class _AccountPageState extends State<AccountPage> {
                     icon: CupertinoIcons.money_dollar_circle,
                     iconColor: colors.success,
                     title: 'Payment method',
-                    trailingText: _paymentMethod,
-                    onTap: () => _pickPaymentMethod(context),
+                    trailingText: paymentMethod,
+                    onTap: () => _pickPaymentMethod(context, paymentMethod),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -391,22 +239,23 @@ class _AccountPageState extends State<AccountPage> {
                         icon: CupertinoIcons.bookmark_fill,
                         iconColor: colors.brand,
                         title: 'Saved places',
-                        trailingText: 'Home, Work',
-                        onTap: () => _showSavedPlaces(context),
+                        trailingText: savedPlacesSummary,
+                        onTap: () => _push(context, const SavedPlacesPage()),
                       ),
                       _rowDivider(colors),
                       _AccountRow(
-                        icon: CupertinoIcons.globe,
+                        icon: CupertinoIcons.gear_solid,
                         iconColor: colors.textSecondary,
-                        title: 'Language',
-                        trailingText: 'English',
+                        title: 'Settings',
+                        trailingText: '$appearanceLabel · $languageLabel',
+                        onTap: () => _push(context, const SettingsPage()),
                       ),
                       _rowDivider(colors),
                       _AccountRow(
                         icon: CupertinoIcons.shield_fill,
                         iconColor: colors.warning,
                         title: 'Help & safety',
-                        onTap: () => _showHelpAndSafety(context),
+                        onTap: () => _push(context, const SafetyPage()),
                       ),
                     ],
                   ),
@@ -421,7 +270,7 @@ class _AccountPageState extends State<AccountPage> {
                       vertical: AppSpacing.sm + 4,
                     ),
                     minimumSize: const Size(
-                      double.infinity,
+                      AppTouchTarget.min,
                       AppTouchTarget.min + 4,
                     ),
                     onPressed: () => _confirmSignOut(context),
@@ -573,11 +422,15 @@ class _AccountRow extends StatelessWidget {
             ),
           ),
           if (trailingText != null) ...[
-            Text(
-              trailingText!,
-              style: TextStyle(
-                fontSize: 14,
-                color: colors.textSecondary,
+            Flexible(
+              child: Text(
+                trailingText!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: colors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs + 2),
@@ -601,21 +454,9 @@ class _AccountRow extends StatelessWidget {
 
     return CupertinoButton(
       padding: EdgeInsets.zero,
-      minimumSize: const Size(double.infinity, 50),
+      minimumSize: const Size(AppTouchTarget.min, 50),
       onPressed: onTap,
       child: rowContent,
     );
   }
-}
-
-class _SheetInfoItem {
-  const _SheetInfoItem({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
 }

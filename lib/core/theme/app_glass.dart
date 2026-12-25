@@ -86,25 +86,32 @@ class GlassSurface extends StatelessWidget {
     final surfaceAlpha = isDark ? tier.darkAlpha : tier.lightAlpha;
     final borderAlpha = isDark ? tier.darkBorderAlpha : tier.lightBorderAlpha;
 
-    final content = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: tier.sigma, sigmaY: tier.sigma),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: surfaceAlpha),
-            borderRadius: radius,
-            border: border ??
-                Border.all(
-                  color: Colors.white.withValues(alpha: borderAlpha),
-                  width: 0.8,
-                ),
-          ),
-          child: child,
+    final isZeroRadius = radius == BorderRadius.zero;
+    final effectiveDecorationRadius =
+        (isZeroRadius || (border != null && !border!.isUniform))
+            ? null
+            : radius;
+
+    final inner = BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: tier.sigma, sigmaY: tier.sigma),
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: surfaceAlpha),
+          borderRadius: effectiveDecorationRadius,
+          border: border ??
+              Border.all(
+                color: Colors.white.withValues(alpha: borderAlpha),
+                width: 0.8,
+              ),
         ),
+        child: child,
       ),
     );
+
+    final content = isZeroRadius
+        ? ClipRect(child: inner)
+        : ClipRRect(borderRadius: radius, child: inner);
 
     if (!showShadow && margin == null) return content;
 
