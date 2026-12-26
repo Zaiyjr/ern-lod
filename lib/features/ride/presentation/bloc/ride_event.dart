@@ -28,6 +28,21 @@ class RideDestinationSelected extends RideEvent {
 class RideDestinationCleared extends RideEvent {
   const RideDestinationCleared();
 }
+
+/// Real road distance and driving duration resolved from OSRM routing.
+class RideRouteUpdated extends RideEvent {
+  const RideRouteUpdated({
+    required this.distanceKm,
+    required this.durationMinutes,
+  });
+
+  final double distanceKm;
+  final int durationMinutes;
+
+  @override
+  List<Object?> get props => [distanceKm, durationMinutes];
+}
+
 class RideCategorySelected extends RideEvent {
   const RideCategorySelected(this.category);
 

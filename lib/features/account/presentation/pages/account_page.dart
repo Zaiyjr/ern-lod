@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/config/app_flavor.dart';
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -56,6 +57,7 @@ class AccountPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final authState = context.watch<AuthBloc>().state;
     final authUser = authState is AuthAuthenticated ? authState.user : null;
     final accountData = AccountBloc.watchData(context);
@@ -88,7 +90,7 @@ class AccountPage extends StatelessWidget {
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text(
-              'Account',
+              strings.accountTitle,
               style: TextStyle(color: colors.textPrimary),
             ),
             backgroundColor: colors.surface.withValues(alpha: 0.90),
@@ -192,27 +194,27 @@ class AccountPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Preferences section
-                const _SectionHeader(label: 'PREFERENCES'),
+                _SectionHeader(label: strings.preferencesSection),
                 _GroupedCard(
                   child: Column(
                     children: [
                       _AccountRow(
                         icon: LucideIcons.bookmark,
-                        title: 'Saved places',
+                        title: strings.savedPlaces,
                         trailingText: savedPlacesSummary,
                         onTap: () => _push(context, const SavedPlacesPage()),
                       ),
                       _rowDivider(colors),
                       _AccountRow(
                         icon: LucideIcons.settings,
-                        title: 'Settings',
+                        title: strings.settings,
                         trailingText: '$appearanceLabel · $languageLabel',
                         onTap: () => _push(context, const SettingsPage()),
                       ),
                       _rowDivider(colors),
                       _AccountRow(
                         icon: LucideIcons.shield,
-                        title: 'Help & safety',
+                        title: strings.helpAndSafety,
                         onTap: () => _push(context, const SafetyPage()),
                       ),
                     ],
@@ -241,7 +243,7 @@ class AccountPage extends StatelessWidget {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Sign out',
+                          strings.signOut,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

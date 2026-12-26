@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/ride_category.dart';
 import '../bloc/ride_bloc.dart';
@@ -24,6 +25,12 @@ class RideSelectionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
+    final routeSummary =
+        (state.distanceKm != null && state.durationMinutes != null)
+            ? '${state.distanceKm!.toStringAsFixed(1)} km · '
+                '${state.durationMinutes} min · ${strings.upfrontFareSubtitle}'
+            : strings.faresEstimateSubtitle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -35,7 +42,7 @@ class RideSelectionPanel extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Choose a ride',
+          strings.chooseARide,
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w800,
@@ -45,10 +52,11 @@ class RideSelectionPanel extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Fares are estimates in Lao kip.',
+          routeSummary,
           style: TextStyle(
             fontSize: 12.5,
             color: colors.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(height: 12),
@@ -64,6 +72,7 @@ class RideSelectionPanel extends StatelessWidget {
                 _CategoryRow(
                   key: ValueKey(category),
                   category: category,
+                  fareKip: category.fareForDistance(state.distanceKm),
                   selected: state.category == category,
                   onTap: () => context
                       .read<RideBloc>()
@@ -93,6 +102,7 @@ class _RouteRecapRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -107,7 +117,7 @@ class _RouteRecapRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'From',
+                  strings.fromLabel,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -128,7 +138,7 @@ class _RouteRecapRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'To',
+                  strings.toLabel,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -154,7 +164,7 @@ class _RouteRecapRow extends StatelessWidget {
           TextButton(
             onPressed: onChange,
             child: Text(
-              'Change',
+              strings.change,
               style: TextStyle(
                 color: colors.accent,
                 fontWeight: FontWeight.w700,
@@ -171,11 +181,13 @@ class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     super.key,
     required this.category,
+    required this.fareKip,
     required this.selected,
     required this.onTap,
   });
 
   final RideCategory category;
+  final int fareKip;
   final bool selected;
   final VoidCallback onTap;
 
@@ -188,6 +200,7 @@ class _CategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
@@ -212,7 +225,7 @@ class _CategoryRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${category.label} · ${category.seatCapacity} seats',
+                      '${category.label} · ${strings.seatsLabel(category.seatCapacity)}',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -221,7 +234,7 @@ class _CategoryRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Arrival in ${category.etaWindow}',
+                      strings.arrivalIn(category.etaWindow),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: colors.textSecondary,
@@ -232,7 +245,7 @@ class _CategoryRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '₭ ${category.baseFareKip}',
+                '₭ $fareKip',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -256,8 +269,13 @@ class _ConfirmButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final state = context.watch<RideBloc>().state;
-    final category = state is RideSelecting ? state.category : RideCategory.standard;
+    final category =
+        state is RideSelecting ? state.category : RideCategory.standard;
+    final fareKip = state is RideSelecting
+        ? category.fareForDistance(state.distanceKm)
+        : category.baseFareKip;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,7 +291,7 @@ class _ConfirmButton extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Pay driver directly · Cash or QR',
+                strings.payDriverDirectly,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -296,10 +314,11 @@ class _ConfirmButton extends StatelessWidget {
             onPressed: () =>
                 context.read<RideBloc>().add(const RideConfirmRequested()),
             child: Text(
-              'Confirm ride · ₭ ${category.baseFareKip}',
+              '${strings.confirmRide} · ₭ $fareKip',
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
           ),
