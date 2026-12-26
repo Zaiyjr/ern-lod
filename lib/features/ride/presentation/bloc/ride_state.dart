@@ -24,14 +24,19 @@ class RideSelecting extends RideState {
     required this.pickup,
     required this.destination,
     this.category = RideCategory.standard,
+    this.distanceKm,
+    this.durationMinutes,
   });
 
   final String pickup;
   final String destination;
   final RideCategory category;
+  final double? distanceKm;
+  final int? durationMinutes;
 
   @override
-  List<Object?> get props => [pickup, destination, category];
+  List<Object?> get props =>
+      [pickup, destination, category, distanceKm, durationMinutes];
 }
 
 /// The ride request was accepted and a driver is being matched.

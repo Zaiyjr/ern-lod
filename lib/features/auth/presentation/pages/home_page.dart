@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_glass.dart';
@@ -220,6 +221,15 @@ class _HomePageViewState extends State<_HomePageView> {
                               _pickupAddress ??
                               'Current location',
                           destination: picked.address,
+                        ),
+                      );
+                },
+                // Real road distance & ETA from OSRM (with haversine fallback)
+                onRouteCalculated: (estimate) {
+                  context.read<RideBloc>().add(
+                        RideRouteUpdated(
+                          distanceKm: estimate.distanceKm,
+                          durationMinutes: estimate.durationMinutes,
                         ),
                       );
                 },
@@ -555,6 +565,7 @@ class _IdleSheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final places = AccountBloc.watchData(context)?.savedPlaces ??
         InMemoryAccountRepository.defaultData.savedPlaces;
     final visiblePlaces = places.take(2).toList();
@@ -585,7 +596,7 @@ class _IdleSheetBody extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Where to?',
+                    strings.whereTo,
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
@@ -610,7 +621,7 @@ class _IdleSheetBody extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        'Now',
+                        strings.now,
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,

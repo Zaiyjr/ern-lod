@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../data/repositories/in_memory_history_repository.dart';
@@ -50,6 +51,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
   void _showTripDetails(BuildContext context, TripHistoryEntry trip) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final driverValue = trip.plate.trim().isNotEmpty
         ? '${trip.driverName} · ${trip.plate}'
         : trip.driverName;
@@ -90,7 +92,7 @@ class _HistoryPageState extends State<HistoryPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Trip receipt',
+                        strings.tripReceipt,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -174,9 +176,9 @@ class _HistoryPageState extends State<HistoryPage> {
                         widget.onStartRide();
                       }
                     },
-                    child: const Text(
-                      'Repeat trip',
-                      style: TextStyle(
+                    child: Text(
+                      strings.repeatTrip,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
@@ -191,7 +193,7 @@ class _HistoryPageState extends State<HistoryPage> {
                     padding: EdgeInsets.zero,
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     child: Text(
-                      'Close',
+                      strings.close,
                       style: TextStyle(
                         color: colors.textSecondary,
                         fontSize: 16,
@@ -211,6 +213,7 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final allTrips = HistoryBloc.watchTrips(context) ??
         InMemoryHistoryRepository.defaultSeedTrips;
     final trips = _filterTrips(allTrips);
@@ -224,7 +227,7 @@ class _HistoryPageState extends State<HistoryPage> {
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text(
-              'History',
+              strings.historyTitle,
               style: TextStyle(color: colors.textPrimary),
             ),
             backgroundColor: colors.surface.withValues(alpha: 0.90),
@@ -268,7 +271,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       _HistoryFilter.all: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Text(
-                          'All',
+                          strings.filterAll,
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -279,7 +282,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       _HistoryFilter.completed: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Text(
-                          'Completed',
+                          strings.filterCompleted,
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -290,7 +293,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       _HistoryFilter.cancelled: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Text(
-                          'Cancelled',
+                          strings.filterCancelled,
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -315,7 +318,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       bottom: AppSpacing.sm,
                     ),
                     child: Text(
-                      'Recent trips',
+                      strings.recentTrips,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,

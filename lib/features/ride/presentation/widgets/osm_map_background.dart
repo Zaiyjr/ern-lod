@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/services/geocoding_service.dart';
 import '../../../../core/services/location_service.dart';
+import '../../../../core/services/routing_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_glass.dart';
 
@@ -47,6 +48,7 @@ class OsmMapBackground extends StatefulWidget {
     this.onLocationChanged,
     this.onPickupAddressResolved,
     this.onPointSelected,
+    this.onRouteCalculated,
   });
 
   final LatLng initialCenter;
@@ -71,6 +73,10 @@ class OsmMapBackground extends StatefulWidget {
   /// tapped point and its resolved address.
   final void Function(MapPointAddress address)? onPointSelected;
 
+  /// Fires when an OSRM road route (or haversine fallback) is calculated
+  /// between pickup and destination.
+  final ValueChanged<RouteEstimate>? onRouteCalculated;
+
   @override
   State<OsmMapBackground> createState() => _OsmMapBackgroundState();
 }
@@ -79,10 +85,12 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
   late final MapController _mapController;
   final LocationService _locationService = LocationService();
   final GeocodingService _geocodingService = GeocodingService();
+  final RoutingService _routingService = RoutingService();
   StreamSubscription<LatLng>? _locationSub;
 
   late LatLng _currentLocation;
   late List<LatLng> _mockDrivers;
+  List<LatLng> _routePoints = const [];
   bool _hasRealLocation = false;
   bool _followUser = true;
 
@@ -117,19 +125,33 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
     super.didUpdateWidget(oldWidget);
     final destChanged = widget.destinationPoint != oldWidget.destinationPoint;
     final pickupChanged = widget.pickupPoint != oldWidget.pickupPoint;
+    if (widget.destinationPoint == null && destChanged) {
+      setState(() => _routePoints = const []);
+      return;
+    }
     if (widget.destinationPoint != null && (destChanged || pickupChanged)) {
-      _fitRouteBounds(
-        widget.pickupPoint ?? _currentLocation,
-        widget.destinationPoint!,
-      );
+      final pickup = widget.pickupPoint ?? _currentLocation;
+      final dest = widget.destinationPoint!;
+      _fitRouteBounds([pickup, dest]);
+      unawaited(_fetchRoadRoute(pickup, dest));
     }
   }
 
-  void _fitRouteBounds(LatLng p1, LatLng p2) {
+  Future<void> _fetchRoadRoute(LatLng pickup, LatLng destination) async {
+    final estimate = await _routingService.calculateRoute(pickup, destination);
+    if (!mounted) return;
+    if (widget.destinationPoint != destination) return;
+    setState(() => _routePoints = estimate.points);
+    _fitRouteBounds(estimate.points);
+    widget.onRouteCalculated?.call(estimate);
+  }
+
+  void _fitRouteBounds(List<LatLng> points) {
+    if (points.length < 2) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       try {
-        final bounds = LatLngBounds.fromPoints([p1, p2]);
+        final bounds = LatLngBounds.fromPoints(points);
         _mapController.fitCamera(
           CameraFit.bounds(
             bounds: bounds,
@@ -218,7 +240,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
       if (widget.destinationPoint == null) {
         _mapController.move(initialPos, widget.initialZoom);
       } else {
-        _fitRouteBounds(initialPos, widget.destinationPoint!);
+        _fitRouteBounds([initialPos, widget.destinationPoint!]);
       }
       widget.onLocationChanged?.call(initialPos);
       unawaited(_resolvePickupAddress(initialPos));
@@ -295,6 +317,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
   void dispose() {
     _locationSub?.cancel();
     _locationService.dispose();
+    _routingService.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -390,7 +413,9 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
               PolylineLayer(
                 polylines: [
                   Polyline(
-                    points: [effectivePickup, effectiveDestination],
+                    points: _routePoints.length >= 2
+                        ? _routePoints
+                        : [effectivePickup, effectiveDestination],
                     strokeWidth: 4.5,
                     color: AppColors.accent,
                     borderColor: Colors.white,

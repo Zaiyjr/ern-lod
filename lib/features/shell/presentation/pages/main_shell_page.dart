@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_glass.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -61,6 +62,7 @@ class _MainShellPageState extends State<MainShellPage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
 
     return Stack(
       children: [
@@ -93,19 +95,19 @@ class _MainShellPageState extends State<MainShellPage> {
                 child: Row(
                   children: [
                     _TabBarItem(
-                      label: 'Home',
+                      label: strings.navHome,
                       icon: LucideIcons.map,
                       selected: _selectedIndex == 0,
                       onTap: () => _selectTab(0),
                     ),
                     _TabBarItem(
-                      label: 'History',
+                      label: strings.navHistory,
                       icon: LucideIcons.clock,
                       selected: _selectedIndex == 1,
                       onTap: () => _selectTab(1),
                     ),
                     _TabBarItem(
-                      label: 'Account',
+                      label: strings.navAccount,
                       icon: LucideIcons.userRound,
                       selected: _selectedIndex == 2,
                       onTap: () => _selectTab(2),

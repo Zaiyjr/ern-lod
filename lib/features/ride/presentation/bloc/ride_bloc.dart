@@ -37,6 +37,7 @@ class RideBloc extends Bloc<RideEvent, RideState> {
   }) : super(const RideIdle()) {
     on<RideDestinationSelected>(_onDestinationSelected);
     on<RideDestinationCleared>(_onDestinationCleared);
+    on<RideRouteUpdated>(_onRouteUpdated);
     on<RideCategorySelected>(_onCategorySelected);
     on<RideConfirmRequested>(_onConfirmRequested);
     on<RideCancelRequested>(_onCancelRequested);
@@ -88,6 +89,21 @@ class RideBloc extends Bloc<RideEvent, RideState> {
     emit(const RideIdle());
   }
 
+  void _onRouteUpdated(
+    RideRouteUpdated event,
+    Emitter<RideState> emit,
+  ) {
+    final state = this.state;
+    if (state is! RideSelecting) return;
+    emit(RideSelecting(
+      pickup: state.pickup,
+      destination: state.destination,
+      category: state.category,
+      distanceKm: event.distanceKm,
+      durationMinutes: event.durationMinutes,
+    ));
+  }
+
   void _onCategorySelected(
     RideCategorySelected event,
     Emitter<RideState> emit,
@@ -98,6 +114,8 @@ class RideBloc extends Bloc<RideEvent, RideState> {
       pickup: state.pickup,
       destination: state.destination,
       category: event.category,
+      distanceKm: state.distanceKm,
+      durationMinutes: state.durationMinutes,
     ));
   }
 
@@ -113,7 +131,7 @@ class RideBloc extends Bloc<RideEvent, RideState> {
       pickup: state.pickup,
       destination: state.destination,
       category: state.category,
-      fareKip: state.category.baseFareKip,
+      fareKip: state.category.fareForDistance(state.distanceKm),
       status: RideStatus.matching,
     );
     emit(RideMatching(ride: ride));
