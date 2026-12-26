@@ -76,4 +76,20 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state, isA<DriverOnlineIdle>());
   });
+
+  test('cancelling pickup with reason returns driver to online idle', () async {
+    final bloc = DriverBloc(incomingDelay: const Duration(milliseconds: 20));
+    addTearDown(bloc.close);
+
+    bloc.add(const DriverJobInjected(sampleJob));
+    bloc.add(const DriverGoOnlineRequested());
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const DriverRequestAccepted());
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state, isA<DriverHeadingToPickup>());
+
+    bloc.add(const DriverJobCancelledByDriver(reason: 'Rider no-show'));
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state, isA<DriverOnlineIdle>());
+  });
 }

@@ -40,6 +40,15 @@ class DriverRequestDeclined extends DriverEvent {
   const DriverRequestDeclined();
 }
 
+class DriverJobCancelledByDriver extends DriverEvent {
+  const DriverJobCancelledByDriver({required this.reason});
+
+  final String reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
 class DriverArrivedAtPickup extends DriverEvent {
   const DriverArrivedAtPickup();
 }
@@ -146,6 +155,7 @@ class DriverBloc extends Bloc<DriverEvent, DriverState> {
     on<DriverJobInjected>(_onJobInjected);
     on<DriverRequestAccepted>(_onAccept);
     on<DriverRequestDeclined>(_onDecline);
+    on<DriverJobCancelledByDriver>(_onCancelledByDriver);
     on<DriverArrivedAtPickup>(_onArrived);
     on<DriverTripStarted>(_onTripStarted);
     on<DriverTripCompletedRequested>(_onTripCompleted);
@@ -333,6 +343,17 @@ class DriverBloc extends Bloc<DriverEvent, DriverState> {
   void _onDecline(DriverRequestDeclined event, Emitter<DriverState> emit) {
     final current = state;
     if (current is! DriverIncomingRequest) return;
+    _cancelTimers();
+    emit(DriverOnlineIdle(earnings: current.earnings));
+    _scheduleSimulatedJob();
+  }
+
+  void _onCancelledByDriver(
+    DriverJobCancelledByDriver event,
+    Emitter<DriverState> emit,
+  ) {
+    final current = state;
+    if (current is! DriverHeadingToPickup) return;
     _cancelTimers();
     emit(DriverOnlineIdle(earnings: current.earnings));
     _scheduleSimulatedJob();

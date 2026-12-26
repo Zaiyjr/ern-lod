@@ -13,6 +13,7 @@ import 'package:ride_booking/features/auth/domain/usecases/sign_in.dart';
 import 'package:ride_booking/features/auth/domain/usecases/sign_out.dart';
 import 'package:ride_booking/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:ride_booking/features/driver/presentation/bloc/driver_bloc.dart';
+import 'package:ride_booking/features/driver/presentation/pages/driver_drive_page.dart';
 import 'package:ride_booking/features/driver/presentation/pages/driver_shell_page.dart';
 
 import '../../../auth/helpers/fakes.dart';
@@ -97,5 +98,44 @@ void main() {
     await tester.tap(find.byKey(const Key('driver_switch_to_rider')));
     await tester.pump();
     expect(accountBloc.state.data.role, AppRole.rider);
+  });
+
+  testWidgets('DriverDrivePage launches Navigate and cancels pickup with reason',
+      (tester) async {
+    final driverBloc = DriverBloc(
+      incomingDelay: const Duration(seconds: 5),
+    );
+    addTearDown(driverBloc.close);
+
+    String? navigatedLabel;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DriverDrivePage(
+          driverBloc: driverBloc,
+          onNavigate: (_, label) async => navigatedLabel = label,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('driver_go_online_cta')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 6));
+
+    await tester.tap(find.byKey(const Key('driver_accept_cta')));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('driver_navigate_pickup_cta')));
+    await tester.pump();
+    expect(navigatedLabel, isNotNull);
+
+    await tester.tap(find.byKey(const Key('driver_cancel_pickup_cta')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel this pickup?'), findsOneWidget);
+    await tester.tap(find.text('Rider no-show'));
+    await tester.pumpAndSettle();
+
+    expect(driverBloc.state, isA<DriverOnlineIdle>());
+    driverBloc.add(const DriverGoOfflineRequested());
+    await tester.pump();
   });
 }
