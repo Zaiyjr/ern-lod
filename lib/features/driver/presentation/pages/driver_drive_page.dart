@@ -1,7 +1,14 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
+import 'package:flutter/cupertino.dart'
+    show
+        CupertinoActionSheet,
+        CupertinoActionSheetAction,
+        CupertinoPageRoute,
+        showCupertinoModalPopup;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -17,24 +24,55 @@ import '../bloc/driver_bloc.dart';
 /// Map-first Driver Mode primary screen (`Drive` tab): Online/Offline toggle,
 /// incoming request countdown, en-route pickup controls, and trip completion.
 class DriverDrivePage extends StatelessWidget {
-  const DriverDrivePage({super.key, this.driverBloc});
+  const DriverDrivePage({
+    super.key,
+    this.driverBloc,
+    this.onNavigate,
+  });
 
   final DriverBloc? driverBloc;
 
+  /// Optional external turn-by-turn navigation callback for tests; defaults to
+  /// launching Google Maps / Apple Maps via `url_launcher`.
+  final Future<void> Function(LatLng target, String label)? onNavigate;
+
   @override
   Widget build(BuildContext context) {
+    final view = _DriverDriveView(onNavigate: onNavigate);
     if (driverBloc != null) {
       return BlocProvider<DriverBloc>.value(
         value: driverBloc!,
-        child: const _DriverDriveView(),
+        child: view,
       );
     }
-    return const _DriverDriveView();
+    return view;
   }
 }
 
 class _DriverDriveView extends StatelessWidget {
-  const _DriverDriveView();
+  const _DriverDriveView({this.onNavigate});
+
+  final Future<void> Function(LatLng target, String label)? onNavigate;
+
+  Future<void> _launchNavigation(
+    BuildContext context,
+    LatLng target,
+    String label,
+  ) async {
+    if (onNavigate != null) {
+      await onNavigate!(target, label);
+      return;
+    }
+    final uri = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1&destination=${target.latitude},${target.longitude}&travelmode=driving',
+    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('Could not open maps for $label')),
+      );
+    }
+  }
 
   DriverJob? _activeJob(DriverState state) => switch (state) {
         DriverIncomingRequest(:final job) ||
@@ -208,9 +246,21 @@ class _DriverDriveView extends StatelessWidget {
                               _PickupBody(
                                 job: job,
                                 arrivedAtPickup: arrivedAtPickup,
+                                onNavigate: () => _launchNavigation(
+                                  context,
+                                  job.pickupPoint,
+                                  job.pickup,
+                                ),
                               ),
                             DriverTripInProgress(:final job) =>
-                              _InProgressBody(job: job),
+                              _InProgressBody(
+                                job: job,
+                                onNavigate: () => _launchNavigation(
+                                  context,
+                                  job.destinationPoint,
+                                  job.destination,
+                                ),
+                              ),
                             DriverTripCompleted(:final job) =>
                               _CompletedBody(job: job),
                           },
@@ -446,10 +496,44 @@ class _IncomingRequestBody extends StatelessWidget {
 }
 
 class _PickupBody extends StatelessWidget {
-  const _PickupBody({required this.job, required this.arrivedAtPickup});
+  const _PickupBody({
+    required this.job,
+    required this.arrivedAtPickup,
+    required this.onNavigate,
+  });
 
   final DriverJob job;
   final bool arrivedAtPickup;
+  final VoidCallback onNavigate;
+
+  Future<void> _confirmCancelWithReason(BuildContext context) async {
+    final bloc = context.read<DriverBloc>();
+    final strings = AppStrings.of(context);
+    final reasons = strings.driverCancelReasons;
+
+    final chosen = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (sheetContext) => CupertinoActionSheet(
+        title: Text(strings.cancelReasonTitle),
+        actions: [
+          for (final reason in reasons)
+            CupertinoActionSheetAction(
+              isDestructiveAction: reason == reasons.first,
+              onPressed: () => Navigator.of(sheetContext).pop(reason),
+              child: Text(reason),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.of(sheetContext).pop(),
+          child: Text(strings.close),
+        ),
+      ),
+    );
+
+    if (chosen == null) return;
+    bloc.add(DriverJobCancelledByDriver(reason: chosen));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -459,20 +543,55 @@ class _PickupBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          arrivedAtPickup ? strings.arrivedAtPickup : strings.headingToPickup,
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-            color: colors.textPrimary,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                arrivedAtPickup
+                    ? strings.arrivedAtPickup
+                    : strings.headingToPickup,
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            TextButton(
+              key: const Key('driver_cancel_pickup_cta'),
+              onPressed: () => _confirmCancelWithReason(context),
+              child: Text(
+                strings.cancelTrip,
+                style: TextStyle(
+                  color: colors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         _JobSummaryCard(job: job),
         const SizedBox(height: 12),
         Row(
           children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('driver_navigate_pickup_cta'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colors.textPrimary,
+                  side: BorderSide(color: colors.lineStrong),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: onNavigate,
+                icon: const Icon(LucideIcons.navigation, size: 16),
+                label: Text(strings.navigate),
+              ),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -485,11 +604,11 @@ class _PickupBody extends StatelessWidget {
                 onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Calling ${job.riderName}…')),
                 ),
-                icon: const Icon(LucideIcons.phone, size: 17),
+                icon: const Icon(LucideIcons.phone, size: 16),
                 label: const Text('Call'),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -512,8 +631,8 @@ class _PickupBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                icon: const Icon(LucideIcons.messageCircle, size: 17),
-                label: const Text('Message'),
+                icon: const Icon(LucideIcons.messageCircle, size: 16),
+                label: const Text('Chat'),
               ),
             ),
           ],
@@ -549,9 +668,13 @@ class _PickupBody extends StatelessWidget {
 }
 
 class _InProgressBody extends StatelessWidget {
-  const _InProgressBody({required this.job});
+  const _InProgressBody({
+    required this.job,
+    required this.onNavigate,
+  });
 
   final DriverJob job;
+  final VoidCallback onNavigate;
 
   @override
   Widget build(BuildContext context) {
@@ -561,16 +684,36 @@ class _InProgressBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'On trip · ${job.destination}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-            color: colors.textPrimary,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'On trip · ${job.destination}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              key: const Key('driver_navigate_dest_cta'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.textPrimary,
+                side: BorderSide(color: colors.lineStrong),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: onNavigate,
+              icon: const Icon(LucideIcons.navigation, size: 15),
+              label: Text(strings.navigate),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         _JobSummaryCard(job: job),

@@ -178,4 +178,23 @@ class AppStrings {
   String get submitApplication => isLao ? 'ສົ່ງໃບສະໝັກ' : 'Submit application';
   String get approveDemoDriver =>
       isLao ? 'ອະນຸມັດທັນທີ (Demo)' : 'Approve now (Demo)';
+
+  // Driver Navigation & Cancellation
+  String get navigate => isLao ? 'ນຳທາງ' : 'Navigate';
+  String get cancelTrip => isLao ? 'ຍົກເລີກ' : 'Cancel';
+  String get cancelReasonTitle =>
+      isLao ? 'ຍົກເລີກການໄປຮັບນີ້ບໍ?' : 'Cancel this pickup?';
+  List<String> get driverCancelReasons => isLao
+      ? const [
+          'ບໍ່ພົບຜູ້ໂດຍສານ',
+          'ຈຸດຮັບບໍ່ຖືກຕ້ອງ',
+          'ລົດມີບັນຫາ',
+          'ລົດຕິດໜັກ',
+        ]
+      : const [
+          'Rider no-show',
+          'Wrong pickup location',
+          'Vehicle issue',
+          'Heavy traffic',
+        ];
 }
