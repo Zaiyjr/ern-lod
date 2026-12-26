@@ -10,7 +10,9 @@ enum RideStatus {
   assigned('Arriving now'),
   inProgress('In progress'),
   completed('Completed'),
-  cancelled('Cancelled');
+  cancelled('Cancelled'),
+  noDriverFound('No driver found'),
+  driverCancelled('Driver cancelled');
 
   const RideStatus(this.label);
 

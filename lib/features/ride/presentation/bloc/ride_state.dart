@@ -89,6 +89,27 @@ class RideCancelled extends RideState {
   List<Object?> get props => [ride];
 }
 
+/// Matching timed out or no driver was available nearby.
+class RideNoDriverFound extends RideState {
+  const RideNoDriverFound({required this.ride});
+
+  final Ride ride;
+
+  @override
+  List<Object?> get props => [ride];
+}
+
+/// The assigned driver cancelled before pickup.
+class RideDriverCancelled extends RideState {
+  const RideDriverCancelled({required this.ride, this.reason});
+
+  final Ride ride;
+  final String? reason;
+
+  @override
+  List<Object?> get props => [ride, reason];
+}
+
 /// Marker for summary states so shared rendering can branch on it.
 typedef RideSummaryState = RideCompleted;
 
@@ -98,7 +119,9 @@ Ride? rideOf(RideState state) => switch (state) {
       RideAssigned(:final ride) ||
       RideInProgress(:final ride) ||
       RideCompleted(:final ride) ||
-      RideCancelled(:final ride) =>
+      RideCancelled(:final ride) ||
+      RideNoDriverFound(:final ride) ||
+      RideDriverCancelled(:final ride) =>
         ride,
       _ => null,
     };

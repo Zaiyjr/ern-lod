@@ -42,6 +42,9 @@ class RideBloc extends Bloc<RideEvent, RideState> {
     on<RideConfirmRequested>(_onConfirmRequested);
     on<RideCancelRequested>(_onCancelRequested);
     on<RideCompletionAcknowledged>(_onCompletionAcknowledged);
+    on<RideMatchTimedOut>(_onMatchTimedOut);
+    on<RideDriverCancelledRequested>(_onDriverCancelledRequested);
+    on<RideRetryRequested>(_onRetryRequested);
     on<_RideMatchTimerElapsed>(_onMatchTimerElapsed);
     on<_RidePickupTimerElapsed>(_onPickupTimerElapsed);
     on<_RideTripTimerElapsed>(_onTripTimerElapsed);
@@ -158,6 +161,59 @@ class RideBloc extends Bloc<RideEvent, RideState> {
   ) {
     _timer?.cancel();
     emit(const RideIdle());
+  }
+
+  void _onMatchTimedOut(
+    RideMatchTimedOut event,
+    Emitter<RideState> emit,
+  ) {
+    final state = this.state;
+    if (state is! RideMatching) return;
+    _timer?.cancel();
+    emit(
+      RideNoDriverFound(
+        ride: state.ride.copyWith(status: RideStatus.noDriverFound),
+      ),
+    );
+  }
+
+  void _onDriverCancelledRequested(
+    RideDriverCancelledRequested event,
+    Emitter<RideState> emit,
+  ) {
+    final state = this.state;
+    if (state is! RideAssigned) return;
+    _timer?.cancel();
+    emit(
+      RideDriverCancelled(
+        ride: state.ride.copyWith(status: RideStatus.driverCancelled),
+        reason: event.reason,
+      ),
+    );
+  }
+
+  void _onRetryRequested(
+    RideRetryRequested event,
+    Emitter<RideState> emit,
+  ) {
+    final state = this.state;
+    final previousRide = switch (state) {
+      RideNoDriverFound(:final ride) ||
+      RideDriverCancelled(:final ride) =>
+        ride,
+      _ => null,
+    };
+    if (previousRide == null) return;
+    _timer?.cancel();
+    _rideSequence += 1;
+    final nextRide = previousRide.copyWith(
+      id: 'trip-${DateTime.now().millisecondsSinceEpoch}-$_rideSequence',
+      status: RideStatus.matching,
+      driver: null,
+      etaMinutes: null,
+    );
+    emit(RideMatching(ride: nextRide));
+    _schedule(matchDelay, const _RideMatchTimerElapsed());
   }
 
   void _onMatchTimerElapsed(

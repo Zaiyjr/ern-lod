@@ -67,4 +67,17 @@ class AppStrings {
   String get helpAndSafety =>
       isLao ? 'ຊ່ວຍເຫຼືອ ແລະ ຄວາມປອດໄພ' : 'Help & safety';
   String get signOut => isLao ? 'ອອກຈາກລະບົບ' : 'Sign out';
+
+  // Recovery states
+  String get noDriverTitle => isLao ? 'ບໍ່ພົບຄົນຂັບ' : 'No driver found';
+  String get noDriverSubtitle => isLao
+      ? 'ບໍ່ມີຄົນຂັບວ່າງໃກ້ຈຸດຮັບຂອງທ່ານໃນຂະນະນີ້. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.'
+      : 'No nearby drivers are available right now. Please try again.';
+  String get driverCancelledTitle =>
+      isLao ? 'ຄົນຂັບຍົກເລີກຖ້ຽວ' : 'Driver cancelled';
+  String get driverCancelledSubtitle => isLao
+      ? 'ຄົນຂັບຂອງທ່ານຍົກເລີກກ່ອນມາຮັບ. ລອງຊອກຫາຄົນຂັບໃໝ່ບໍ?'
+      : 'Your driver cancelled before pickup. Would you like to find another driver?';
+  String get tryAgain => isLao ? 'ລອງໃໝ່ອີກຄັ້ງ' : 'Try again';
+  String get backToHome => isLao ? 'ກັບໜ້າຫຼັກ' : 'Back to Home';
 }
