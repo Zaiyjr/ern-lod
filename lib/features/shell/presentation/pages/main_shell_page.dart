@@ -24,21 +24,14 @@ class MainShellPage extends StatefulWidget {
 
 class _MainShellPageState extends State<MainShellPage> {
   int _selectedIndex = 0;
-  late final RideBloc _shellRideBloc;
-  late final bool _ownsRideBloc;
+  RideBloc? _ownedRideBloc;
 
-  @override
-  void initState() {
-    super.initState();
-    _ownsRideBloc = widget.rideBloc == null;
-    _shellRideBloc = widget.rideBloc ?? RideBloc();
-  }
+  RideBloc get _resolvedRideBloc =>
+      widget.rideBloc ?? (_ownedRideBloc ??= RideBloc());
 
   @override
   void dispose() {
-    if (_ownsRideBloc) {
-      _shellRideBloc.close();
-    }
+    _ownedRideBloc?.close();
     super.dispose();
   }
 
@@ -51,7 +44,7 @@ class _MainShellPageState extends State<MainShellPage> {
 
   void _repeatTripFromHistory(String destination) {
     setState(() => _selectedIndex = 0);
-    _shellRideBloc.add(
+    _resolvedRideBloc.add(
       RideDestinationSelected(
         pickup: 'Patuxai Blvd',
         destination: destination,
@@ -69,7 +62,7 @@ class _MainShellPageState extends State<MainShellPage> {
         IndexedStack(
           index: _selectedIndex,
           children: [
-            HomePage(rideBloc: _shellRideBloc),
+            HomePage(rideBloc: _resolvedRideBloc),
             HistoryPage(
               onStartRide: () => _selectTab(0),
               onRepeatTrip: _repeatTripFromHistory,

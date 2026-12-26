@@ -167,4 +167,15 @@ class AppStrings {
       isLao ? 'ສະຫຼັບເປັນໂໝດຜູ້ໂດຍສານ' : 'Switch to Rider mode';
   String get riderRoleLabel => isLao ? 'ຜູ້ໂດຍສານ' : 'Rider';
   String get driverRoleLabel => isLao ? 'ຄົນຂັບ' : 'Driver';
+
+  // Online Driver Onboarding (KYC)
+  String get becomeADriver => isLao ? 'ສະໝັກເປັນຄົນຂັບ' : 'Become a driver';
+  String get applicationPending => isLao
+      ? 'ໃບສະໝັກຄົນຂັບ · ລໍຖ້າອະນຸມັດ'
+      : 'Driver application · Pending';
+  String get driverOnboardingTitle =>
+      isLao ? 'ສະໝັກເປັນຄົນຂັບ' : 'Driver application';
+  String get submitApplication => isLao ? 'ສົ່ງໃບສະໝັກ' : 'Submit application';
+  String get approveDemoDriver =>
+      isLao ? 'ອະນຸມັດທັນທີ (Demo)' : 'Approve now (Demo)';
 }

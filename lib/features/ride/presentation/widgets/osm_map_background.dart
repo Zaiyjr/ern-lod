@@ -229,6 +229,18 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
       'Pinned location (${point.latitude.toStringAsFixed(5)}, '
       '${point.longitude.toStringAsFixed(5)})';
 
+  void _safeMove(LatLng center, [double? zoom]) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final targetZoom = zoom ?? _mapController.camera.zoom;
+        _mapController.move(center, targetZoom);
+      } catch (e) {
+        debugPrint('[OsmMapBackground] safeMove skipped: $e');
+      }
+    });
+  }
+
   Future<void> _initRealtimeLocation() async {
     final initialPos = await _locationService.getCurrentLocation();
     if (initialPos != null && mounted) {
@@ -238,7 +250,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
         _updateMockDrivers(initialPos);
       });
       if (widget.destinationPoint == null) {
-        _mapController.move(initialPos, widget.initialZoom);
+        _safeMove(initialPos, widget.initialZoom);
       } else {
         _fitRouteBounds([initialPos, widget.destinationPoint!]);
       }
@@ -257,7 +269,7 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
             _updateMockDrivers(pos);
           });
           if (_followUser && widget.destinationPoint == null) {
-            _mapController.move(pos, _mapController.camera.zoom);
+            _safeMove(pos);
           }
           widget.onLocationChanged?.call(pos);
           unawaited(_resolvePickupAddress(pos));
@@ -305,12 +317,12 @@ class _OsmMapBackgroundState extends State<OsmMapBackground> {
           _hasRealLocation = true;
           _updateMockDrivers(fresh);
         });
-        _mapController.move(fresh, 16.0);
+        _safeMove(fresh, 16.0);
         widget.onLocationChanged?.call(fresh);
         return;
       }
     }
-    _mapController.move(_currentLocation, 16.0);
+    _safeMove(_currentLocation, 16.0);
   }
 
   @override

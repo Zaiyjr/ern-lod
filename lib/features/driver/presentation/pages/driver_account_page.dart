@@ -76,6 +76,7 @@ class DriverAccountPage extends StatelessWidget {
         ),
         slivers: [
           CupertinoSliverNavigationBar(
+            transitionBetweenRoutes: false,
             largeTitle: Text(
               strings.accountTitle,
               style: TextStyle(color: colors.textPrimary),
@@ -182,7 +183,8 @@ class DriverAccountPage extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Toyota Vios · White · LP 1234',
+                            accountData?.driverProfile?.vehicleSummary ??
+                                'Toyota Vios · White · LP 1234',
                             style: TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w600,

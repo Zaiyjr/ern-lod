@@ -123,6 +123,19 @@ class AccountRoleUpdated extends AccountEvent {
   List<Object?> get props => [role];
 }
 
+class AccountDriverApplicationSubmitted extends AccountEvent {
+  const AccountDriverApplicationSubmitted(this.profile);
+
+  final DriverProfile profile;
+
+  @override
+  List<Object?> get props => [profile];
+}
+
+class AccountDriverApplicationApproved extends AccountEvent {
+  const AccountDriverApplicationApproved();
+}
+
 class AccountDeleted extends AccountEvent {
   const AccountDeleted();
 }

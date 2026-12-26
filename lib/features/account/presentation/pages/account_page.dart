@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../driver/presentation/pages/driver_onboarding_page.dart';
 import '../../domain/entities/account_settings.dart';
 import '../bloc/account_bloc.dart';
 import 'edit_profile_page.dart';
@@ -89,6 +90,7 @@ class AccountPage extends StatelessWidget {
         ),
         slivers: [
           CupertinoSliverNavigationBar(
+            transitionBetweenRoutes: false,
             largeTitle: Text(
               strings.accountTitle,
               style: TextStyle(color: colors.textPrimary),
@@ -218,13 +220,30 @@ class AccountPage extends StatelessWidget {
                         onTap: () => _push(context, const SafetyPage()),
                       ),
                       _rowDivider(colors),
-                      _AccountRow(
-                        key: const Key('account_switch_to_driver'),
-                        icon: LucideIcons.carFront,
-                        title: strings.switchToDriverMode,
-                        onTap: () => AccountBloc.maybeOf(context)
-                            ?.add(const AccountRoleUpdated(AppRole.driver)),
-                      ),
+                      switch (accountData?.driverStatus ??
+                          DriverApplicationStatus.notApplied) {
+                        DriverApplicationStatus.approved => _AccountRow(
+                            key: const Key('account_switch_to_driver'),
+                            icon: LucideIcons.carFront,
+                            title: strings.switchToDriverMode,
+                            onTap: () => AccountBloc.maybeOf(context)
+                                ?.add(const AccountRoleUpdated(AppRole.driver)),
+                          ),
+                        DriverApplicationStatus.pendingReview => _AccountRow(
+                            key: const Key('account_driver_pending'),
+                            icon: LucideIcons.clock,
+                            title: strings.applicationPending,
+                            onTap: () =>
+                                _push(context, const DriverOnboardingPage()),
+                          ),
+                        DriverApplicationStatus.notApplied => _AccountRow(
+                            key: const Key('account_become_driver'),
+                            icon: LucideIcons.carFront,
+                            title: strings.becomeADriver,
+                            onTap: () =>
+                                _push(context, const DriverOnboardingPage()),
+                          ),
+                      },
                     ],
                   ),
                 ),

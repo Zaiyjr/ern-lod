@@ -226,6 +226,7 @@ class _HistoryPageState extends State<HistoryPage> {
         ),
         slivers: [
           CupertinoSliverNavigationBar(
+            transitionBetweenRoutes: false,
             largeTitle: Text(
               strings.historyTitle,
               style: TextStyle(color: colors.textPrimary),

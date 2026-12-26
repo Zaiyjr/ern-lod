@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>GoGoDriving needs camera access to capture driver verification documents.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>GoGoDriving needs photo library access to upload driver verification documents.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>GoGoDriving needs your real-time location to track ride pickup accurately.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
