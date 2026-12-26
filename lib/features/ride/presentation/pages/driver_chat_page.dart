@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../domain/entities/driver.dart';
@@ -35,13 +36,6 @@ class DriverChatPage extends StatefulWidget {
 }
 
 class _DriverChatPageState extends State<DriverChatPage> {
-  static const List<String> _quickReplies = [
-    "I'm at the pickup point",
-    'Coming down in 2 min',
-    'Waiting at the main gate',
-    'Please call when you arrive',
-  ];
-
   final TextEditingController _controller = TextEditingController();
   late final List<_ChatMessage> _messages;
 
@@ -88,6 +82,8 @@ class _DriverChatPageState extends State<DriverChatPage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
+    final quickReplies = strings.quickReplies;
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
@@ -195,10 +191,10 @@ class _DriverChatPageState extends State<DriverChatPage> {
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 scrollDirection: Axis.horizontal,
-                itemCount: _quickReplies.length,
+                itemCount: quickReplies.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final reply = _quickReplies[index];
+                  final reply = quickReplies[index];
                   return Center(
                     child: CupertinoButton(
                       padding: const EdgeInsets.symmetric(
@@ -244,7 +240,7 @@ class _DriverChatPageState extends State<DriverChatPage> {
                     child: CupertinoTextField(
                       key: const Key('driver_chat_input'),
                       controller: _controller,
-                      placeholder: 'Add pickup note or message…',
+                      placeholder: strings.chatPlaceholder,
                       placeholderStyle: TextStyle(
                         fontSize: 15,
                         color: colors.textMuted,

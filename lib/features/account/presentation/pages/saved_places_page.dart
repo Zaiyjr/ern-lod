@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../domain/entities/account_settings.dart';
@@ -81,14 +82,15 @@ class SavedPlacesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final places = AccountBloc.watchData(context)?.savedPlaces ?? const [];
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
       navigationBar: CupertinoNavigationBar(
-        previousPageTitle: 'Account',
+        previousPageTitle: strings.accountTitle,
         middle: Text(
-          'Saved places',
+          strings.savedPlacesTitle,
           style: TextStyle(color: colors.textPrimary),
         ),
         backgroundColor: colors.surface.withValues(alpha: 0.90),

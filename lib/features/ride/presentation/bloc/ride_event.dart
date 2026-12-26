@@ -77,3 +77,24 @@ class RideCompletionAcknowledged extends RideEvent {
   List<Object?> get props => [rating, feedbackTags];
 }
 
+/// Matching timed out before any driver accepted the request.
+class RideMatchTimedOut extends RideEvent {
+  const RideMatchTimedOut();
+}
+
+/// An assigned driver cancelled before reaching pickup.
+class RideDriverCancelledRequested extends RideEvent {
+  const RideDriverCancelledRequested({this.reason});
+
+  final String? reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+/// Re-enters matching with the same route, category, and upfront fare after
+/// a no-driver or driver-cancelled recovery state.
+class RideRetryRequested extends RideEvent {
+  const RideRetryRequested();
+}
+

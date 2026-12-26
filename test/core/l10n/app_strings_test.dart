@@ -26,6 +26,10 @@ void main() {
                   Text(s.payDriverDirectly),
                   Text(s.navHistory),
                   Text(s.navAccount),
+                  Text(s.planYourRide),
+                  Text(s.chooseOnMap),
+                  Text(s.emergencyHotlines),
+                  Text(s.editProfile),
                 ],
               );
             },
@@ -39,6 +43,10 @@ void main() {
     expect(find.text('Pay driver directly · Cash or QR'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
+    expect(find.text('Plan your ride'), findsOneWidget);
+    expect(find.text('Choose on map'), findsOneWidget);
+    expect(find.text('EMERGENCY HOTLINES (LAOS)'), findsOneWidget);
+    expect(find.text('Edit profile'), findsOneWidget);
 
     accountBloc.add(const AccountLanguageUpdated(AppLanguage.lao));
     await tester.pumpAndSettle();
@@ -48,6 +56,10 @@ void main() {
     expect(find.text('ຈ່າຍກັບຄົນຂັບໂດຍຕົງ · ເງິນສົດ ຫຼື QR'), findsOneWidget);
     expect(find.text('ປະຫວັດ'), findsOneWidget);
     expect(find.text('ບັນຊີ'), findsOneWidget);
+    expect(find.text('ວາງແຜນການເດີນທາງ'), findsOneWidget);
+    expect(find.text('ເລືອກເທິງແຜນທີ່'), findsOneWidget);
+    expect(find.text('ສາຍດ່ວນສຸກເສີນ (ລາວ)'), findsOneWidget);
+    expect(find.text('ແກ້ໄຂໂປຣໄຟລ໌'), findsOneWidget);
   });
 
   testWidgets('falls back cleanly to English when AccountBloc is absent',

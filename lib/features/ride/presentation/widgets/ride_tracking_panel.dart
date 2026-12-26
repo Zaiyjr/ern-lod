@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../history/presentation/bloc/history_bloc.dart';
 import '../bloc/ride_bloc.dart';
 import '../bloc/ride_event.dart';
@@ -27,6 +29,15 @@ class RideTrackingPanel extends StatelessWidget {
       RideInProgress(:final ride) => _DriverBody(ride: ride, tracking: false),
       RideCompleted(:final ride) => _SummaryBody(ride: ride),
       RideCancelled(:final ride) => _SummaryBody(ride: ride),
+      RideNoDriverFound(:final ride) => _RecoveryBody(
+          ride: ride,
+          isDriverCancelled: false,
+        ),
+      RideDriverCancelled(:final ride, :final reason) => _RecoveryBody(
+          ride: ride,
+          isDriverCancelled: true,
+          reason: reason,
+        ),
       _ => const SizedBox.shrink(),
     };
   }
@@ -735,6 +746,137 @@ class _FeedbackTagChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RecoveryBody extends StatelessWidget {
+  const _RecoveryBody({
+    required this.ride,
+    required this.isDriverCancelled,
+    this.reason,
+  });
+
+  final Ride ride;
+  final bool isDriverCancelled;
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
+    final title = isDriverCancelled
+        ? strings.driverCancelledTitle
+        : strings.noDriverTitle;
+    final subtitle = (reason != null && reason!.trim().isNotEmpty)
+        ? reason!.trim()
+        : isDriverCancelled
+            ? strings.driverCancelledSubtitle
+            : strings.noDriverSubtitle;
+    final icon =
+        isDriverCancelled ? LucideIcons.circleAlert : LucideIcons.searchX;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(
+              icon,
+              color: isDriverCancelled ? colors.danger : colors.warning,
+              size: 22,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 13.5,
+            color: colors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: colors.cardSubtle.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.line, width: 0.5),
+          ),
+          child: Column(
+            children: [
+              _SummaryRow(
+                label: strings.fromLabel,
+                value: ride.pickup,
+              ),
+              _SummaryRow(
+                label: strings.toLabel,
+                value: ride.destination,
+              ),
+              _SummaryRow(
+                label: 'Fare',
+                value: '₭ ${ride.fareKip}',
+                tabular: true,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: AppTouchTarget.primaryCta,
+          child: ElevatedButton(
+            key: const Key('ride_recovery_retry_cta'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colors.brand,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button),
+              ),
+            ),
+            onPressed: () =>
+                context.read<RideBloc>().add(const RideRetryRequested()),
+            child: Text(
+              strings.tryAgain,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: AppTouchTarget.min,
+          child: OutlinedButton(
+            key: const Key('ride_recovery_home_cta'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.textPrimary,
+              side: BorderSide(color: colors.lineStrong),
+              backgroundColor: colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button),
+              ),
+            ),
+            onPressed: () => context
+                .read<RideBloc>()
+                .add(const RideCompletionAcknowledged()),
+            child: Text(
+              strings.backToHome,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

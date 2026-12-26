@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/services/geocoding_service.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -333,6 +334,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final savedPlaces = AccountBloc.watchData(context)?.savedPlaces ??
         InMemoryAccountRepository.defaultData.savedPlaces;
     final query = _activeQuery;
@@ -354,11 +356,11 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
       navigationBar: CupertinoNavigationBar(
-        previousPageTitle: 'Home',
+        previousPageTitle: strings.navHome,
         middle: Text(
           _activeField == _ActiveSearchField.pickup
-              ? 'Set pickup'
-              : 'Plan your ride',
+              ? strings.setPickupTitle
+              : strings.planYourRide,
           style: TextStyle(color: colors.textPrimary),
         ),
         backgroundColor: colors.surface.withValues(alpha: 0.92),
@@ -388,7 +390,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
                       controller: _pickupController,
                       focusNode: _pickupFocus,
                       dotColor: colors.success,
-                      placeholder: 'Pickup location',
+                      placeholder: strings.pickupPlaceholder,
                       active: _activeField == _ActiveSearchField.pickup,
                       onChanged: _onQueryChanged,
                       onTap: () => setState(
@@ -408,7 +410,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
                       controller: _destinationController,
                       focusNode: _destinationFocus,
                       dotColor: colors.brand,
-                      placeholder: 'Where to?',
+                      placeholder: strings.whereTo,
                       active: _activeField == _ActiveSearchField.destination,
                       onChanged: _onQueryChanged,
                       onTap: () => setState(
@@ -449,7 +451,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
                           iconColor: _activeField == _ActiveSearchField.pickup
                               ? colors.success
                               : colors.brand,
-                          title: 'Choose on map',
+                          title: strings.chooseOnMap,
                           subtitle: _activeField == _ActiveSearchField.pickup
                               ? 'Drag map to pin your pickup spot'
                               : 'Drag map to pin your destination',
@@ -463,7 +465,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
                           _ActionPlaceTile(
                             icon: LucideIcons.locateFixed,
                             iconColor: colors.textPrimary,
-                            title: 'Use current location',
+                            title: strings.useCurrentLocation,
                             subtitle: widget.currentGpsAddress ??
                                 'Live GPS position',
                             onTap: _useCurrentGpsForPickup,
@@ -519,7 +521,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
                   ] else ...[
                     // Saved places section
                     if (savedPlaces.isNotEmpty) ...[
-                      const _SectionCaption(label: 'SAVED PLACES'),
+                      _SectionCaption(label: strings.savedPlacesSection),
                       _PlacesGroupCard(
                         children: [
                           for (var i = 0; i < savedPlaces.length; i++) ...[
@@ -551,7 +553,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
 
                     // Recent places section
                     if (_recentPlaces.isNotEmpty) ...[
-                      const _SectionCaption(label: 'RECENT'),
+                      _SectionCaption(label: strings.recentSearches),
                       _PlacesGroupCard(
                         children: [
                           for (var i = 0; i < _recentPlaces.length; i++) ...[
@@ -571,7 +573,7 @@ class _DestinationSearchPageState extends State<DestinationSearchPage> {
                     ],
 
                     // Curated popular Vientiane landmarks
-                    const _SectionCaption(label: 'POPULAR IN VIENTIANE'),
+                    _SectionCaption(label: strings.popularInVientiane),
                     _PlacesGroupCard(
                       children: [
                         for (var i = 0;
