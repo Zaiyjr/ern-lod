@@ -1,6 +1,17 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 
+/// Active app role allowing dual-mode testing of Rider and Driver flows.
+enum AppRole {
+  rider,
+  driver;
+
+  String get label => switch (this) {
+        AppRole.rider => 'Rider',
+        AppRole.driver => 'Driver',
+      };
+}
+
 /// App appearance preference controlled from Account → Settings.
 enum AppAppearance {
   system,
@@ -121,6 +132,7 @@ class AccountData extends Equatable {
     required this.appearance,
     required this.language,
     required this.notificationsEnabled,
+    this.role = AppRole.rider,
   });
 
   final AccountProfile profile;
@@ -130,6 +142,7 @@ class AccountData extends Equatable {
   final AppAppearance appearance;
   final AppLanguage language;
   final bool notificationsEnabled;
+  final AppRole role;
 
   AccountData copyWith({
     AccountProfile? profile,
@@ -139,6 +152,7 @@ class AccountData extends Equatable {
     AppAppearance? appearance,
     AppLanguage? language,
     bool? notificationsEnabled,
+    AppRole? role,
   }) {
     return AccountData(
       profile: profile ?? this.profile,
@@ -148,6 +162,7 @@ class AccountData extends Equatable {
       appearance: appearance ?? this.appearance,
       language: language ?? this.language,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      role: role ?? this.role,
     );
   }
 
@@ -160,5 +175,6 @@ class AccountData extends Equatable {
         appearance,
         language,
         notificationsEnabled,
+        role,
       ];
 }

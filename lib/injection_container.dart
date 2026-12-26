@@ -15,6 +15,7 @@ import 'features/auth/domain/usecases/register.dart';
 import 'features/auth/domain/usecases/sign_in.dart';
 import 'features/auth/domain/usecases/sign_out.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/driver/presentation/bloc/driver_bloc.dart';
 import 'features/history/data/repositories/in_memory_history_repository.dart';
 import 'features/history/domain/repositories/history_repository.dart';
 import 'features/history/presentation/bloc/history_bloc.dart';
@@ -68,5 +69,8 @@ Future<void> initInjection() async {
   );
   sl.registerFactory(
     () => HistoryBloc(repository: sl()),
+  );
+  sl.registerFactory(
+    () => DriverBloc(),
   );
 }

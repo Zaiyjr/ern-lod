@@ -26,6 +26,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     on<AccountNotificationsToggled>(_onNotificationsToggled);
     on<AccountTrustedContactAdded>(_onTrustedContactAdded);
     on<AccountTrustedContactRemoved>(_onTrustedContactRemoved);
+    on<AccountRoleUpdated>(_onRoleUpdated);
     on<AccountDeleted>(_onAccountDeleted);
   }
 
@@ -164,6 +165,13 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
         .where((c) => c.id != event.contactId)
         .toList();
     _emitSaved(emit, state.data.copyWith(trustedContacts: filtered));
+  }
+
+  void _onRoleUpdated(
+    AccountRoleUpdated event,
+    Emitter<AccountState> emit,
+  ) {
+    _emitSaved(emit, state.data.copyWith(role: event.role));
   }
 
   void _onAccountDeleted(AccountDeleted event, Emitter<AccountState> emit) {

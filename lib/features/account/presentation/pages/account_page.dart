@@ -217,6 +217,14 @@ class AccountPage extends StatelessWidget {
                         title: strings.helpAndSafety,
                         onTap: () => _push(context, const SafetyPage()),
                       ),
+                      _rowDivider(colors),
+                      _AccountRow(
+                        key: const Key('account_switch_to_driver'),
+                        icon: LucideIcons.carFront,
+                        title: strings.switchToDriverMode,
+                        onTap: () => AccountBloc.maybeOf(context)
+                            ?.add(const AccountRoleUpdated(AppRole.driver)),
+                      ),
                     ],
                   ),
                 ),
@@ -326,6 +334,7 @@ class _GroupedCard extends StatelessWidget {
 
 class _AccountRow extends StatelessWidget {
   const _AccountRow({
+    super.key,
     required this.icon,
     required this.title,
     this.trailingText,
