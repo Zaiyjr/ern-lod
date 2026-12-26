@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../bloc/account_bloc.dart';
@@ -51,6 +52,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final initial = _nameController.text.trim().isNotEmpty
         ? _nameController.text.trim().substring(0, 1).toUpperCase()
         : 'G';
@@ -58,9 +60,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
       navigationBar: CupertinoNavigationBar(
-        previousPageTitle: 'Account',
+        previousPageTitle: strings.accountTitle,
         middle: Text(
-          'Edit profile',
+          strings.editProfile,
           style: TextStyle(color: colors.textPrimary),
         ),
         backgroundColor: colors.surface.withValues(alpha: 0.90),
@@ -70,7 +72,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           padding: EdgeInsets.zero,
           onPressed: _save,
           child: Text(
-            'Save',
+            strings.save,
             style: TextStyle(
               color: colors.brand,
               fontWeight: FontWeight.w600,

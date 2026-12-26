@@ -80,4 +80,55 @@ class AppStrings {
       : 'Your driver cancelled before pickup. Would you like to find another driver?';
   String get tryAgain => isLao ? 'ລອງໃໝ່ອີກຄັ້ງ' : 'Try again';
   String get backToHome => isLao ? 'ກັບໜ້າຫຼັກ' : 'Back to Home';
+
+  // DestinationSearchPage
+  String get setPickupTitle => isLao ? 'ຕັ້ງຈຸດຮັບ' : 'Set pickup';
+  String get planYourRide => isLao ? 'ວາງແຜນການເດີນທາງ' : 'Plan your ride';
+  String get pickupPlaceholder => isLao ? 'ຈຸດຮັບ' : 'Pickup location';
+  String get chooseOnMap => isLao ? 'ເລືອກເທິງແຜນທີ່' : 'Choose on map';
+  String get popularInVientiane =>
+      isLao ? 'ສະຖານທີ່ຍອດນິຍົມໃນວຽງຈັນ' : 'POPULAR IN VIENTIANE';
+  String get recentSearches => isLao ? 'ລ່າສຸດ' : 'RECENT';
+  String get useCurrentLocation =>
+      isLao ? 'ໃຊ້ຕຳແໜ່ງປັດຈຸບັນ' : 'Use current location';
+  String get savedPlacesSection => isLao ? 'ສະຖານທີ່ບັນທຶກໄວ້' : 'SAVED PLACES';
+
+  // DriverChatPage
+  String get chatPlaceholder =>
+      isLao ? 'ເພີ່ມໝາຍເຫດຈຸດຮັບ ຫຼື ຂໍ້ຄວາມ…' : 'Add pickup note or message…';
+  List<String> get quickReplies => isLao
+      ? const [
+          'ຂ້ອຍຢູ່ຈຸດຮັບແລ້ວ',
+          'ກຳລັງລົງໄປໃນ 2 ນາທີ',
+          'ລໍຖ້າຢູ່ປະຕູໃຫຍ່',
+          'ມາຮອດແລ້ວກະລຸນາໂທ',
+        ]
+      : const [
+          "I'm at the pickup point",
+          'Coming down in 2 min',
+          'Waiting at the main gate',
+          'Please call when you arrive',
+        ];
+
+  // SafetyPage
+  String get emergencyHotlines =>
+      isLao ? 'ສາຍດ່ວນສຸກເສີນ (ລາວ)' : 'EMERGENCY HOTLINES (LAOS)';
+  String get policeEmergency => isLao ? 'ແຈ້ງເຫດຕຳຫຼວດ' : 'Police emergency';
+  String get ambulanceRescue =>
+      isLao ? 'ລົດສຸກເສີນ / ກູ້ໄພ' : 'Ambulance / Rescue';
+  String get trustedContacts =>
+      isLao ? 'ຜູ້ຕິດຕໍ່ສຸກເສີນ' : 'TRUSTED CONTACTS';
+  String get supportSection => isLao ? 'ຊ່ວຍເຫຼືອ' : 'SUPPORT';
+
+  // SettingsPage
+  String get appearanceSection => isLao ? 'ຮູບແບບໜ້າຈໍ' : 'APPEARANCE';
+  String get languageSection => isLao ? 'ພາສາ' : 'Language';
+  String get notificationsSection => isLao ? 'ການແຈ້ງເຕືອນ' : 'NOTIFICATIONS';
+  String get rideNotifications =>
+      isLao ? 'ການແຈ້ງເຕືອນຖ້ຽວລົດ' : 'Ride notifications';
+
+  // EditProfilePage & SavedPlacesPage
+  String get editProfile => isLao ? 'ແກ້ໄຂໂປຣໄຟລ໌' : 'Edit profile';
+  String get save => isLao ? 'ບັນທຶກ' : 'Save';
+  String get savedPlacesTitle => isLao ? 'ສະຖານທີ່ບັນທຶກໄວ້' : 'Saved places';
 }

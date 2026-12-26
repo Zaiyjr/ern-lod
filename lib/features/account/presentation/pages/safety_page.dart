@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../bloc/account_bloc.dart';
@@ -63,14 +64,15 @@ class SafetyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final contacts = AccountBloc.watchData(context)?.trustedContacts ?? const [];
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
       navigationBar: CupertinoNavigationBar(
-        previousPageTitle: 'Account',
+        previousPageTitle: strings.accountTitle,
         middle: Text(
-          'Help & safety',
+          strings.helpAndSafety,
           style: TextStyle(color: colors.textPrimary),
         ),
         backgroundColor: colors.surface.withValues(alpha: 0.90),
@@ -85,7 +87,7 @@ class SafetyPage extends StatelessWidget {
             AppSpacing.xl,
           ),
           children: [
-            _sectionLabel(colors, 'EMERGENCY HOTLINES (LAOS)'),
+            _sectionLabel(colors, strings.emergencyHotlines),
             Container(
               decoration: BoxDecoration(
                 color: colors.surface,
@@ -96,7 +98,7 @@ class SafetyPage extends StatelessWidget {
                 children: [
                   _EmergencyRow(
                     icon: LucideIcons.phone,
-                    title: 'Police emergency',
+                    title: strings.policeEmergency,
                     number: '1191',
                   ),
                   Padding(
@@ -105,7 +107,7 @@ class SafetyPage extends StatelessWidget {
                   ),
                   _EmergencyRow(
                     icon: LucideIcons.heartPulse,
-                    title: 'Ambulance / Rescue',
+                    title: strings.ambulanceRescue,
                     number: '1195',
                   ),
                 ],
@@ -116,7 +118,7 @@ class SafetyPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _sectionLabel(colors, 'TRUSTED CONTACTS'),
+                _sectionLabel(colors, strings.trustedContacts),
                 CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   minimumSize: const Size(36, 32),
@@ -220,7 +222,7 @@ class SafetyPage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            _sectionLabel(colors, 'SUPPORT'),
+            _sectionLabel(colors, strings.supportSection),
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(

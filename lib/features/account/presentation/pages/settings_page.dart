@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -97,6 +98,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final strings = AppStrings.of(context);
     final data = AccountBloc.watchData(context);
     final appearance = data?.appearance ?? AppAppearance.system;
     final language = data?.language ?? AppLanguage.english;
@@ -105,9 +107,9 @@ class SettingsPage extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
       navigationBar: CupertinoNavigationBar(
-        previousPageTitle: 'Account',
+        previousPageTitle: strings.accountTitle,
         middle: Text(
-          'Settings',
+          strings.settings,
           style: TextStyle(color: colors.textPrimary),
         ),
         backgroundColor: colors.surface.withValues(alpha: 0.90),
@@ -122,7 +124,7 @@ class SettingsPage extends StatelessWidget {
             AppSpacing.xl,
           ),
           children: [
-            _sectionLabel(colors, 'APPEARANCE'),
+            _sectionLabel(colors, strings.appearanceSection),
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
@@ -160,7 +162,7 @@ class SettingsPage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            _sectionLabel(colors, 'PREFERENCES'),
+            _sectionLabel(colors, strings.preferencesSection),
             Container(
               decoration: BoxDecoration(
                 color: colors.surface,
@@ -180,7 +182,7 @@ class SettingsPage extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Language',
+                            strings.languageSection,
                             style: TextStyle(
                               fontSize: 16,
                               color: colors.textPrimary,
@@ -216,7 +218,7 @@ class SettingsPage extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Ride notifications',
+                            strings.rideNotifications,
                             style: TextStyle(
                               fontSize: 16,
                               color: colors.textPrimary,
