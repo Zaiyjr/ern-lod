@@ -12,6 +12,56 @@ enum AppRole {
       };
 }
 
+/// Online Driver KYC application lifecycle status.
+enum DriverApplicationStatus {
+  notApplied,
+  pendingReview,
+  approved,
+}
+
+/// Vehicle and KYC document submission attached to a rider's Driver application.
+class DriverProfile extends Equatable {
+  const DriverProfile({
+    required this.vehicleModel,
+    required this.vehicleColor,
+    required this.plateNumber,
+    required this.licenseNumber,
+    this.nationalIdUploaded = false,
+    this.licenseUploaded = false,
+    this.vehiclePhotoUploaded = false,
+    this.nationalIdPath,
+    this.licensePath,
+    this.vehiclePhotoPath,
+  });
+
+  final String vehicleModel;
+  final String vehicleColor;
+  final String plateNumber;
+  final String licenseNumber;
+  final bool nationalIdUploaded;
+  final bool licenseUploaded;
+  final bool vehiclePhotoUploaded;
+  final String? nationalIdPath;
+  final String? licensePath;
+  final String? vehiclePhotoPath;
+
+  String get vehicleSummary => '$vehicleModel · $vehicleColor · $plateNumber';
+
+  @override
+  List<Object?> get props => [
+        vehicleModel,
+        vehicleColor,
+        plateNumber,
+        licenseNumber,
+        nationalIdUploaded,
+        licenseUploaded,
+        vehiclePhotoUploaded,
+        nationalIdPath,
+        licensePath,
+        vehiclePhotoPath,
+      ];
+}
+
 /// App appearance preference controlled from Account → Settings.
 enum AppAppearance {
   system,
@@ -133,6 +183,8 @@ class AccountData extends Equatable {
     required this.language,
     required this.notificationsEnabled,
     this.role = AppRole.rider,
+    this.driverStatus = DriverApplicationStatus.notApplied,
+    this.driverProfile,
   });
 
   final AccountProfile profile;
@@ -143,6 +195,8 @@ class AccountData extends Equatable {
   final AppLanguage language;
   final bool notificationsEnabled;
   final AppRole role;
+  final DriverApplicationStatus driverStatus;
+  final DriverProfile? driverProfile;
 
   AccountData copyWith({
     AccountProfile? profile,
@@ -153,6 +207,8 @@ class AccountData extends Equatable {
     AppLanguage? language,
     bool? notificationsEnabled,
     AppRole? role,
+    DriverApplicationStatus? driverStatus,
+    DriverProfile? driverProfile,
   }) {
     return AccountData(
       profile: profile ?? this.profile,
@@ -163,6 +219,8 @@ class AccountData extends Equatable {
       language: language ?? this.language,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       role: role ?? this.role,
+      driverStatus: driverStatus ?? this.driverStatus,
+      driverProfile: driverProfile ?? this.driverProfile,
     );
   }
 
@@ -176,5 +234,7 @@ class AccountData extends Equatable {
         language,
         notificationsEnabled,
         role,
+        driverStatus,
+        driverProfile,
       ];
 }

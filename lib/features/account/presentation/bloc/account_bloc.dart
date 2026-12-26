@@ -27,6 +27,8 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     on<AccountTrustedContactAdded>(_onTrustedContactAdded);
     on<AccountTrustedContactRemoved>(_onTrustedContactRemoved);
     on<AccountRoleUpdated>(_onRoleUpdated);
+    on<AccountDriverApplicationSubmitted>(_onDriverApplicationSubmitted);
+    on<AccountDriverApplicationApproved>(_onDriverApplicationApproved);
     on<AccountDeleted>(_onAccountDeleted);
   }
 
@@ -172,6 +174,32 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     Emitter<AccountState> emit,
   ) {
     _emitSaved(emit, state.data.copyWith(role: event.role));
+  }
+
+  void _onDriverApplicationSubmitted(
+    AccountDriverApplicationSubmitted event,
+    Emitter<AccountState> emit,
+  ) {
+    _emitSaved(
+      emit,
+      state.data.copyWith(
+        driverStatus: DriverApplicationStatus.pendingReview,
+        driverProfile: event.profile,
+      ),
+    );
+  }
+
+  void _onDriverApplicationApproved(
+    AccountDriverApplicationApproved event,
+    Emitter<AccountState> emit,
+  ) {
+    _emitSaved(
+      emit,
+      state.data.copyWith(
+        driverStatus: DriverApplicationStatus.approved,
+        role: AppRole.driver,
+      ),
+    );
   }
 
   void _onAccountDeleted(AccountDeleted event, Emitter<AccountState> emit) {
