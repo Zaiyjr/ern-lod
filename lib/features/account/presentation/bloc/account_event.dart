@@ -114,6 +114,15 @@ class AccountTrustedContactRemoved extends AccountEvent {
   List<Object?> get props => [contactId];
 }
 
+class AccountRoleUpdated extends AccountEvent {
+  const AccountRoleUpdated(this.role);
+
+  final AppRole role;
+
+  @override
+  List<Object?> get props => [role];
+}
+
 class AccountDeleted extends AccountEvent {
   const AccountDeleted();
 }

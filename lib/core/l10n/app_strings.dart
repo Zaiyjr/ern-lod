@@ -131,4 +131,40 @@ class AppStrings {
   String get editProfile => isLao ? 'ແກ້ໄຂໂປຣໄຟລ໌' : 'Edit profile';
   String get save => isLao ? 'ບັນທຶກ' : 'Save';
   String get savedPlacesTitle => isLao ? 'ສະຖານທີ່ບັນທຶກໄວ້' : 'Saved places';
+
+  // Driver Mode
+  String get navDrive => isLao ? 'ຂັບລົດ' : 'Drive';
+  String get goOnline => isLao ? 'ເປີດຮັບງານ (Online)' : 'Go Online';
+  String get goOffline => isLao ? 'ປິດຮັບງານ (Offline)' : 'Go Offline';
+  String get driverOfflineTitle =>
+      isLao ? 'ທ່ານກຳລັງ Offline' : 'You are offline';
+  String get driverOfflineSubtitle => isLao
+      ? 'ກົດ Go Online ເພື່ອເລີ່ມຮັບຖ້ຽວລົດໃນວຽງຈັນ.'
+      : 'Go online to start receiving ride requests in Vientiane.';
+  String get driverOnlineWaiting =>
+      isLao ? 'ກຳລັງຊອກຫາຜູ້ໂດຍສານໃກ້ຄຽງ…' : 'Looking for nearby riders…';
+  String get incomingRequestTitle =>
+      isLao ? 'ມີງານໃໝ່ເຂົ້າມາ' : 'New ride request';
+  String get acceptRide => isLao ? 'ຮັບງານ' : 'Accept';
+  String get declineRide => isLao ? 'ປະຕິເສດ' : 'Decline';
+  String get headingToPickup =>
+      isLao ? 'ກຳລັງໄປຮັບຜູ້ໂດຍສານ' : 'Heading to pickup';
+  String get arrivedAtPickup =>
+      isLao ? 'ມາຮອດຈຸດຮັບແລ້ວ' : 'Arrived at pickup';
+  String get startTrip => isLao ? 'ເລີ່ມເດີນທາງ' : 'Start trip';
+  String get completeTrip => isLao ? 'ສິ້ນສຸດຖ້ຽວລົດ' : 'Complete trip';
+  String get collectFareNote =>
+      isLao ? 'ເກັບເງິນກັບຜູ້ໂດຍສານ · ເງິນສົດ ຫຼື QR' : 'Collect from rider · Cash or QR';
+  String get backOnline => isLao ? 'ກັບໄປຮັບງານຕໍ່' : 'Back online';
+  String get earningsSection => isLao ? 'ລາຍຮັບ' : 'EARNINGS';
+  String get todayEarnings => isLao ? 'ມື້ນີ້' : 'Today';
+  String get weekEarnings => isLao ? 'ອາທິດນີ້' : 'This week';
+  String get vehicleSection => isLao ? 'ຂໍ້ມູນລົດ' : 'VEHICLE';
+  String get modeSection => isLao ? 'ໂໝດການໃຊ້ງານ' : 'MODE';
+  String get switchToDriverMode =>
+      isLao ? 'ສະຫຼັບເປັນໂໝດຄົນຂັບ' : 'Switch to Driver mode';
+  String get switchToRiderMode =>
+      isLao ? 'ສະຫຼັບເປັນໂໝດຜູ້ໂດຍສານ' : 'Switch to Rider mode';
+  String get riderRoleLabel => isLao ? 'ຜູ້ໂດຍສານ' : 'Rider';
+  String get driverRoleLabel => isLao ? 'ຄົນຂັບ' : 'Driver';
 }

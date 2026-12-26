@@ -11,6 +11,8 @@ import '../../../../core/theme/app_glass.dart';
 import '../../../account/data/repositories/in_memory_account_repository.dart';
 import '../../../account/presentation/bloc/account_bloc.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../driver/domain/entities/driver_job.dart';
+import '../../../driver/presentation/bloc/driver_bloc.dart';
 import '../../../history/domain/entities/trip_history_entry.dart';
 import '../../../history/presentation/bloc/history_bloc.dart';
 import '../../../ride/domain/entities/ride.dart';
@@ -184,7 +186,30 @@ class _HomePageViewState extends State<_HomePageView> {
 
     return BlocListener<RideBloc, RideState>(
       listener: (context, state) {
-        if (state is RideCompleted) {
+        if (state is RideMatching) {
+          final pickupPt =
+              _customPickupPoint ?? _currentGpsPosition ?? LocationService.defaultFallback;
+          final destPt = _destinationPoint ??
+              LatLng(pickupPt.latitude + 0.008, pickupPt.longitude - 0.008);
+          DriverBloc.maybeOf(context)?.add(
+            DriverJobInjected(
+              DriverJob(
+                id: state.ride.id.isNotEmpty
+                    ? state.ride.id
+                    : 'rider-${DateTime.now().microsecondsSinceEpoch}',
+                riderName: rawName,
+                pickup: state.ride.pickup,
+                destination: state.ride.destination,
+                pickupPoint: pickupPt,
+                destinationPoint: destPt,
+                category: state.ride.category,
+                fareKip: state.ride.fareKip,
+                distanceKm: 4.5,
+                durationMinutes: 12,
+              ),
+            ),
+          );
+        } else if (state is RideCompleted) {
           _recordFinishedRideToHistory(context, state.ride);
         } else if (state is RideCancelled) {
           _recordFinishedRideToHistory(context, state.ride);
