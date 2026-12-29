@@ -83,9 +83,8 @@ class _HomePageViewState extends State<_HomePageView> {
   }
 
   static String _vehicleNameFor(RideCategory category) => switch (category) {
-        RideCategory.standard => 'GoGo Car',
-        RideCategory.xl => 'GoGo XL',
-        RideCategory.share => 'GoGo Share',
+        RideCategory.car => 'GoGo Car',
+        RideCategory.motorbike => 'GoGo Motorbike',
       };
 
   void _recordFinishedRideToHistory(BuildContext context, Ride ride) {
@@ -117,6 +116,7 @@ class _HomePageViewState extends State<_HomePageView> {
   Future<void> _openDestinationSearch(
     BuildContext context, {
     String? initialDestination,
+    RideCategory? initialCategory,
   }) async {
     final bloc = context.read<RideBloc>();
     final gpsPoint = _currentGpsPosition ?? LocationService.defaultFallback;
@@ -147,6 +147,7 @@ class _HomePageViewState extends State<_HomePageView> {
       RideDestinationSelected(
         pickup: result.pickup,
         destination: result.destination,
+        initialCategory: initialCategory,
       ),
     );
   }
@@ -482,44 +483,33 @@ class _HomePageViewState extends State<_HomePageView> {
               ),
             ),
 
-            // 3. Anchored crisp bottom sheet flush above native tab bar
+            // 3. Anchored Liquid Glass bottom sheet above floating pill tab bar
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: Builder(
-                builder: (context) {
+              child: BlocBuilder<RideBloc, RideState>(
+                builder: (context, state) {
                   final colors = AppColors.of(context);
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
                   final bottomInset = MediaQuery.paddingOf(context).bottom;
                   final maxSheetHeight =
                       MediaQuery.sizeOf(context).height * 0.85;
+                  final bottomPad =
+                      (state is RideIdle ? 96.0 : 20.0) + bottomInset;
                   return ConstrainedBox(
                     constraints: BoxConstraints(maxHeight: maxSheetHeight),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(24),
-                        ),
-                        border: Border.all(color: colors.line, width: 0.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: isDark ? 0.36 : 0.08,
-                            ),
-                            blurRadius: 20,
-                            offset: const Offset(0, -4),
-                          ),
-                        ],
+                    child: GlassSurface(
+                      tier: GlassTier.thick,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(28),
                       ),
+                      showShadow: true,
                       child: SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(
                           20,
                           10,
                           20,
-                          64 + bottomInset,
+                          bottomPad,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -536,29 +526,32 @@ class _HomePageViewState extends State<_HomePageView> {
                                 ),
                               ),
                             ),
-                            BlocBuilder<RideBloc, RideState>(
-                              builder: (context, state) => AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 220),
-                                child: KeyedSubtree(
-                                  key: ValueKey(state.runtimeType),
-                                  child: switch (state) {
-                                    RideSelecting() => RideSelectionPanel(
-                                        state: state,
-                                        onChangeRoute: () =>
-                                            _openDestinationSearch(
-                                          context,
-                                          initialDestination: state.destination,
-                                        ),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: KeyedSubtree(
+                                key: ValueKey(state.runtimeType),
+                                child: switch (state) {
+                                  RideSelecting() => RideSelectionPanel(
+                                      state: state,
+                                      onChangeRoute: () =>
+                                          _openDestinationSearch(
+                                        context,
+                                        initialDestination: state.destination,
                                       ),
-                                    RideIdle() => _IdleSheetBody(
-                                        onOpenSearch: () =>
-                                            _openDestinationSearch(context),
-                                        onSelectDestination: (dest) =>
-                                            _selectDestination(context, dest),
+                                    ),
+                                  RideIdle() => _IdleSheetBody(
+                                      onOpenSearch: ({
+                                        RideCategory? initialCategory,
+                                      }) =>
+                                          _openDestinationSearch(
+                                        context,
+                                        initialCategory: initialCategory,
                                       ),
-                                    _ => RideTrackingPanel(state: state),
-                                  },
-                                ),
+                                      onSelectDestination: (dest) =>
+                                          _selectDestination(context, dest),
+                                    ),
+                                  _ => RideTrackingPanel(state: state),
+                                },
                               ),
                             ),
                           ],
@@ -576,15 +569,15 @@ class _HomePageViewState extends State<_HomePageView> {
   }
 }
 
-/// Grab / Bolt idle sheet body: one prominent "Where to?" pill with a "Now"
-/// chip and exactly two clean saved-place rows. No redundant CTA on idle.
+/// Hybrid Home idle sheet: prominent "Where to?" pill, 2-card Bento row
+/// (`Car` | `Motorbike`) with Brand-Red Soft 3D icons, and 2 saved places.
 class _IdleSheetBody extends StatelessWidget {
   const _IdleSheetBody({
     required this.onOpenSearch,
     required this.onSelectDestination,
   });
 
-  final VoidCallback onOpenSearch;
+  final void Function({RideCategory? initialCategory}) onOpenSearch;
   final void Function(String destination) onSelectDestination;
 
   @override
@@ -602,14 +595,15 @@ class _IdleSheetBody extends StatelessWidget {
         // Prominent "Where to?" search pill + "Now ▾" chip
         InkWell(
           key: const Key('home_where_to_pill'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: onOpenSearch,
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => onOpenSearch(),
           child: Container(
             height: 52,
-            padding: const EdgeInsets.only(left: 14, right: 8),
+            padding: const EdgeInsets.only(left: 16, right: 8),
             decoration: BoxDecoration(
-              color: colors.cardSubtle,
-              borderRadius: BorderRadius.circular(14),
+              color: colors.cardSubtle.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: colors.line, width: 0.5),
             ),
             child: Row(
               children: [
@@ -634,7 +628,7 @@ class _IdleSheetBody extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
                     color: colors.surface,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -666,7 +660,34 @@ class _IdleSheetBody extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
+
+        // 2-card Bento row: Car | Motorbike with Soft 3D Brand-Red icons
+        Row(
+          children: [
+            Expanded(
+              child: _VehicleBentoCard(
+                key: const Key('home_bento_car'),
+                title: strings.vehicleCar,
+                subtitle: strings.vehicleCarSubtitle,
+                assetPath: RideCategory.car.assetPath,
+                onTap: () => onOpenSearch(initialCategory: RideCategory.car),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _VehicleBentoCard(
+                key: const Key('home_bento_motorbike'),
+                title: strings.vehicleMotorbike,
+                subtitle: strings.vehicleMotorbikeSubtitle,
+                assetPath: RideCategory.motorbike.assetPath,
+                onTap: () =>
+                    onOpenSearch(initialCategory: RideCategory.motorbike),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
 
         // Clean hairline-separated saved places rows (synced with Account)
         for (var i = 0; i < visiblePlaces.length; i++) ...[
@@ -683,11 +704,93 @@ class _IdleSheetBody extends StatelessWidget {
           ),
           if (i < visiblePlaces.length - 1)
             Padding(
-              padding: const EdgeInsets.only(left: 34),
+              padding: const EdgeInsets.only(left: 48),
               child: Container(height: 0.5, color: colors.line),
             ),
         ],
       ],
+    );
+  }
+}
+
+class _VehicleBentoCard extends StatelessWidget {
+  const _VehicleBentoCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.assetPath,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String assetPath;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        height: 92,
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colors.surface.withValues(alpha: 0.92),
+              colors.accentTint.withValues(alpha: 0.65),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: colors.line, width: 0.6),
+        ),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              right: 0,
+              bottom: -4,
+              child: Image.asset(
+                assetPath,
+                width: 58,
+                height: 58,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => Icon(
+                  LucideIcons.carFront,
+                  size: 32,
+                  color: colors.brand,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -717,12 +820,21 @@ class _SavedPlaceRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: colors.textPrimary,
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.cardSubtle.withValues(alpha: 0.72),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: colors.textPrimary,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

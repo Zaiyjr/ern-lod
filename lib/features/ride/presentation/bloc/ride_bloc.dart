@@ -60,12 +60,10 @@ class RideBloc extends Bloc<RideEvent, RideState> {
 
   /// Representative per-category mock drivers until the API provides them.
   static Driver _mockDriverFor(RideCategory category) => switch (category) {
-        RideCategory.standard =>
+        RideCategory.car =>
           const Driver(name: 'Somchai', vehicle: 'Toyota Vios · White', plate: 'LP 1234', rating: 4.9),
-        RideCategory.xl =>
-          const Driver(name: 'Kevin Phet', vehicle: 'Toyota HiAce · Silver', plate: 'LP 8899', rating: 4.8),
-        RideCategory.share =>
-          const Driver(name: 'Anong', vehicle: 'Honda PCX · Blue', plate: 'LP 4321', rating: 4.7),
+        RideCategory.motorbike =>
+          const Driver(name: 'Anong', vehicle: 'Honda PCX · Red', plate: 'LP 4321', rating: 4.8),
       };
 
   void _schedule(Duration delay, RideEvent event) {
@@ -81,7 +79,11 @@ class RideBloc extends Bloc<RideEvent, RideState> {
     Emitter<RideState> emit,
   ) {
     _timer?.cancel();
-    emit(RideSelecting(pickup: event.pickup, destination: event.destination));
+    emit(RideSelecting(
+      pickup: event.pickup,
+      destination: event.destination,
+      category: event.initialCategory ?? RideCategory.car,
+    ));
   }
 
   void _onDestinationCleared(

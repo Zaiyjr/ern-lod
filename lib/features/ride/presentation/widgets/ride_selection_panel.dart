@@ -191,16 +191,19 @@ class _CategoryRow extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  IconData get _icon => switch (category) {
-        RideCategory.standard => LucideIcons.carFront,
-        RideCategory.xl => LucideIcons.bus,
-        RideCategory.share => LucideIcons.bike,
+  IconData get _fallbackIcon => switch (category) {
+        RideCategory.car => LucideIcons.carFront,
+        RideCategory.motorbike => LucideIcons.bike,
       };
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final strings = AppStrings.of(context);
+    final displayLabel = switch (category) {
+      RideCategory.car => strings.vehicleCar,
+      RideCategory.motorbike => strings.vehicleMotorbike,
+    };
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
@@ -214,18 +217,24 @@ class _CategoryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Icon(
-                _icon,
-                color: selected ? colors.brand : colors.textPrimary,
-                size: 22,
+              Image.asset(
+                category.assetPath,
+                width: 44,
+                height: 44,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => Icon(
+                  _fallbackIcon,
+                  color: selected ? colors.brand : colors.textPrimary,
+                  size: 22,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${category.label} · ${strings.seatsLabel(category.seatCapacity)}',
+                      '$displayLabel · ${strings.seatsLabel(category.seatCapacity)}',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -272,7 +281,7 @@ class _ConfirmButton extends StatelessWidget {
     final strings = AppStrings.of(context);
     final state = context.watch<RideBloc>().state;
     final category =
-        state is RideSelecting ? state.category : RideCategory.standard;
+        state is RideSelecting ? state.category : RideCategory.car;
     final fareKip = state is RideSelecting
         ? category.fareForDistance(state.distanceKm)
         : category.baseFareKip;

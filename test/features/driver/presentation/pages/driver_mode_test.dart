@@ -88,6 +88,12 @@ void main() {
 
     expect(find.text('Collect from rider · Cash or QR'), findsOneWidget);
 
+    // Dismiss completed summary and go offline so the floating tab bar stays visible
+    await tester.tap(find.byKey(const Key('driver_back_online_cta')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('driver_go_offline_cta')));
+    await tester.pumpAndSettle();
+
     // Switch to Account tab and check earnings + mode switch
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();

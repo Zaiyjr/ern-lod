@@ -13,7 +13,7 @@ void main() {
     destination: 'Wattay Airport',
     pickupPoint: LatLng(17.9706, 102.6186),
     destinationPoint: LatLng(17.9883, 102.5633),
-    category: RideCategory.standard,
+    category: RideCategory.car,
     fareKip: 80000,
     distanceKm: 6.4,
     durationMinutes: 14,

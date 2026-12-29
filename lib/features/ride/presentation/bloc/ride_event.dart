@@ -15,13 +15,18 @@ abstract class RideEvent extends Equatable {
 
 /// A pickup/destination pair was picked (saved place, recents, or search).
 class RideDestinationSelected extends RideEvent {
-  const RideDestinationSelected({required this.pickup, required this.destination});
+  const RideDestinationSelected({
+    required this.pickup,
+    required this.destination,
+    this.initialCategory,
+  });
 
   final String pickup;
   final String destination;
+  final RideCategory? initialCategory;
 
   @override
-  List<Object?> get props => [pickup, destination];
+  List<Object?> get props => [pickup, destination, initialCategory];
 }
 
 /// Returns the Home sheet from ride selection back to the idle state.

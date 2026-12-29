@@ -17,7 +17,7 @@ void main() {
     );
 
     expect(find.text('History'), findsWidgets);
-    expect(find.text('This month · 3 rides · ₭ 185,000'), findsOneWidget);
+    expect(find.text('This month · 3 rides · ₭ 164,000'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Completed'), findsWidgets);
     expect(find.text('Cancelled'), findsOneWidget);
