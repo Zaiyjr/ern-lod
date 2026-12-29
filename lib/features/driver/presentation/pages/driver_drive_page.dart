@@ -86,7 +86,6 @@ class _DriverDriveView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.78;
 
@@ -183,36 +182,28 @@ class _DriverDriveView extends StatelessWidget {
                 ),
               ),
 
-              // 3. Anchored bottom sheet flush above 2-tab bar
+              // 3. Anchored Liquid Glass bottom sheet above floating pill tab bar
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: maxSheetHeight),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(24),
-                      ),
-                      border: Border.all(color: colors.line, width: 0.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? 0.36 : 0.08,
-                          ),
-                          blurRadius: 20,
-                          offset: const Offset(0, -4),
-                        ),
-                      ],
+                  child: GlassSurface(
+                    tier: GlassTier.thick,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(28),
                     ),
+                    showShadow: true,
                     child: SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(
                         20,
                         10,
                         20,
-                        64 + bottomInset,
+                        ((state is DriverOffline || state is DriverOnlineIdle)
+                                ? 96.0
+                                : 20.0) +
+                            bottomInset,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

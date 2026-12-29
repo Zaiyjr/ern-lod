@@ -23,7 +23,7 @@ class RideSelecting extends RideState {
   const RideSelecting({
     required this.pickup,
     required this.destination,
-    this.category = RideCategory.standard,
+    this.category = RideCategory.car,
     this.distanceKm,
     this.durationMinutes,
   });

@@ -32,6 +32,10 @@ class AppStrings {
   String get whereTo => isLao ? 'ໄປໃສດີ?' : 'Where to?';
   String get now => isLao ? 'ດຽວນີ້' : 'Now';
   String get savedPlaces => isLao ? 'ສະຖານທີ່ບັນທຶກໄວ້' : 'Saved places';
+  String get vehicleCar => isLao ? 'ລົດໃຫຍ່' : 'Car';
+  String get vehicleMotorbike => isLao ? 'ລົດຈັກ' : 'Motorbike';
+  String get vehicleCarSubtitle => isLao ? '4 ບ່ອນນັ່ງ · ສະດວກສະບາຍ' : '4 seats · Comfort';
+  String get vehicleMotorbikeSubtitle => isLao ? '1 ບ່ອນນັ່ງ · ວ່ອງໄວ' : '1 seat · Fast';
 
   // Ride Selection
   String get chooseARide => isLao ? 'ເລືອກປະເພດລົດ' : 'Choose a ride';
@@ -46,7 +50,11 @@ class AppStrings {
   String get change => isLao ? 'ປ່ຽນ' : 'Change';
   String get fromLabel => isLao ? 'ຈາກ' : 'From';
   String get toLabel => isLao ? 'ໄປ' : 'To';
-  String seatsLabel(int count) => isLao ? '$count ບ່ອນນັ່ງ' : '$count seats';
+  String seatsLabel(int count) => isLao
+      ? '$count ບ່ອນນັ່ງ'
+      : count == 1
+          ? '1 seat'
+          : '$count seats';
   String arrivalIn(String window) =>
       isLao ? 'ມາຮອດໃນ $window' : 'Arrival in $window';
 

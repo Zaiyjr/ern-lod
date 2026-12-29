@@ -58,9 +58,11 @@ void main() {
     // User initial
     expect(find.text('A'), findsOneWidget);
 
-    // Search pill (Grab / Bolt pattern)
+    // Search pill + 2-card Bento row (Car | Motorbike)
     expect(find.text('Where to?'), findsOneWidget);
     expect(find.text('Now'), findsOneWidget);
+    expect(find.byKey(const Key('home_bento_car')), findsOneWidget);
+    expect(find.byKey(const Key('home_bento_motorbike')), findsOneWidget);
 
     // Clean saved places rows
     expect(find.text('Home'), findsOneWidget);
@@ -79,10 +81,10 @@ void main() {
     // Route recap and category rows with fare quotes
     expect(find.text('Choose a ride'), findsOneWidget);
     expect(find.text('Maple St 24'), findsWidgets);
-    expect(find.text('Ride · 4 seats'), findsOneWidget);
-    expect(find.text('XL · 6 seats'), findsOneWidget);
-    expect(find.text('Share · 2 seats'), findsOneWidget);
+    expect(find.text('Car · 4 seats'), findsOneWidget);
+    expect(find.text('Motorbike · 1 seat'), findsOneWidget);
     expect(find.text('₭ 45000'), findsOneWidget);
+    expect(find.text('₭ 18000'), findsOneWidget);
 
     // Confirm CTA in the thumb zone + direct payment note
     expect(find.text('Pay driver directly · Cash or QR'), findsOneWidget);
@@ -96,10 +98,10 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('XL · 6 seats'));
+    await tester.tap(find.text('Motorbike · 1 seat'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Confirm ride · ₭ 78000'), findsOneWidget);
+    expect(find.text('Confirm ride · ₭ 18000'), findsOneWidget);
   });
 
   testWidgets(

@@ -67,10 +67,10 @@ void main() {
 
   test('RideCategory.fareForDistance scales beyond 2 km and rounds to 1,000 kip',
       () {
-    expect(RideCategory.standard.fareForDistance(null), 45000);
-    expect(RideCategory.standard.fareForDistance(1.5), 45000);
-    expect(RideCategory.standard.fareForDistance(6.0), 77000);
-    expect(RideCategory.xl.fareForDistance(5.0), 114000);
-    expect(RideCategory.share.fareForDistance(4.0), 38000);
+    expect(RideCategory.car.fareForDistance(null), 45000);
+    expect(RideCategory.car.fareForDistance(1.5), 45000);
+    expect(RideCategory.car.fareForDistance(6.0), 77000);
+    expect(RideCategory.motorbike.fareForDistance(null), 18000);
+    expect(RideCategory.motorbike.fareForDistance(4.0), 26000);
   });
 }

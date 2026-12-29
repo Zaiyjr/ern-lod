@@ -4,7 +4,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_glass.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../ride/domain/entities/ride_category.dart';
 import '../../data/repositories/in_memory_history_repository.dart';
 import '../../domain/entities/trip_history_entry.dart';
 import '../bloc/history_bloc.dart';
@@ -220,29 +222,30 @@ class _HistoryPageState extends State<HistoryPage> {
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
-      child: CustomScrollView(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          CupertinoSliverNavigationBar(
-            transitionBetweenRoutes: false,
-            largeTitle: Text(
-              strings.historyTitle,
-              style: TextStyle(color: colors.textPrimary),
-            ),
-            backgroundColor: colors.surface.withValues(alpha: 0.90),
-            border: Border(
-              bottom: BorderSide(color: colors.line, width: 0.5),
-            ),
+      child: GlassAmbientBackdrop(
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.sm + 4,
-              AppSpacing.md,
-              100,
+          slivers: [
+            CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
+              largeTitle: Text(
+                strings.historyTitle,
+                style: TextStyle(color: colors.textPrimary),
+              ),
+              backgroundColor: colors.surface.withValues(alpha: 0.72),
+              border: Border(
+                bottom: BorderSide(color: colors.line, width: 0.5),
+              ),
             ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm + 4,
+                AppSpacing.md,
+                116,
+              ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 // Compact monthly summary
@@ -327,12 +330,10 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                     ),
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: colors.line, width: 0.5),
-                    ),
+                  GlassSurface(
+                    tier: GlassTier.regular,
+                    borderRadius: BorderRadius.circular(22),
+                    showShadow: true,
                     child: Column(
                       children: [
                         for (var i = 0; i < trips.length; i++) ...[
@@ -342,7 +343,7 @@ class _HistoryPageState extends State<HistoryPage> {
                           ),
                           if (i < trips.length - 1)
                             Padding(
-                              padding: const EdgeInsets.only(left: 48),
+                              padding: const EdgeInsets.only(left: 68),
                               child: Container(
                                 height: 0.5,
                                 color: colors.line,
@@ -371,6 +372,7 @@ class _HistoryPageState extends State<HistoryPage> {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -398,10 +400,28 @@ class _TripRow extends StatelessWidget {
       onPressed: onTap,
       child: Row(
         children: [
-          Icon(
-            LucideIcons.carFront,
-            size: 20,
-            color: colors.textPrimary,
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.cardSubtle.withValues(alpha: 0.65),
+            ),
+            alignment: Alignment.center,
+            child: Image.asset(
+              trip.vehicle.toLowerCase().contains('bike') ||
+                      trip.vehicle.toLowerCase().contains('moto')
+                  ? RideCategory.motorbike.assetPath
+                  : RideCategory.car.assetPath,
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => Icon(
+                LucideIcons.carFront,
+                size: 20,
+                color: colors.textPrimary,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

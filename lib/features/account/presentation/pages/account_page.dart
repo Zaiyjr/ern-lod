@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/config/app_flavor.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_glass.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../driver/presentation/pages/driver_onboarding_page.dart';
@@ -84,29 +85,30 @@ class AccountPage extends StatelessWidget {
 
     return CupertinoPageScaffold(
       backgroundColor: colors.base,
-      child: CustomScrollView(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          CupertinoSliverNavigationBar(
-            transitionBetweenRoutes: false,
-            largeTitle: Text(
-              strings.accountTitle,
-              style: TextStyle(color: colors.textPrimary),
-            ),
-            backgroundColor: colors.surface.withValues(alpha: 0.90),
-            border: Border(
-              bottom: BorderSide(color: colors.line, width: 0.5),
-            ),
+      child: GlassAmbientBackdrop(
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              100,
+          slivers: [
+            CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
+              largeTitle: Text(
+                strings.accountTitle,
+                style: TextStyle(color: colors.textPrimary),
+              ),
+              backgroundColor: colors.surface.withValues(alpha: 0.72),
+              border: Border(
+                bottom: BorderSide(color: colors.line, width: 0.5),
+              ),
             ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                116,
+              ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 // Profile card (taps to EditProfilePage)
@@ -263,10 +265,19 @@ class AccountPage extends StatelessWidget {
                     onPressed: () => _confirmSignOut(context),
                     child: Row(
                       children: [
-                        Icon(
-                          LucideIcons.logOut,
-                          size: 19,
-                          color: colors.danger,
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: colors.dangerTint,
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            LucideIcons.logOut,
+                            size: 18,
+                            color: colors.danger,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Text(
@@ -295,12 +306,13 @@ class AccountPage extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 
   Widget _rowDivider(AppColorPalette colors) {
     return Padding(
-      padding: const EdgeInsets.only(left: 48),
+      padding: const EdgeInsets.only(left: 64),
       child: Container(height: 0.5, color: colors.line),
     );
   }
@@ -339,13 +351,10 @@ class _GroupedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.line, width: 0.5),
-      ),
+    return GlassSurface(
+      tier: GlassTier.regular,
+      borderRadius: BorderRadius.circular(22),
+      showShadow: true,
       child: child,
     );
   }
@@ -375,10 +384,19 @@ class _AccountRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 19,
-            color: colors.textPrimary,
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.cardSubtle.withValues(alpha: 0.72),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              size: 18,
+              color: colors.textPrimary,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

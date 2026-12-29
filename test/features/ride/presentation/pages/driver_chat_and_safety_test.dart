@@ -19,7 +19,7 @@ void main() {
     id: 'trip-200',
     pickup: 'Patuxai Blvd',
     destination: 'Wattay International Airport',
-    category: RideCategory.standard,
+    category: RideCategory.car,
     fareKip: 45000,
     status: RideStatus.assigned,
     driver: driver,

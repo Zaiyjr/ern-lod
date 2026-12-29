@@ -55,13 +55,13 @@ void main() {
     test('category selection updates the selected category', () async {
       final bloc = buildBloc();
       await feed(bloc, destination);
-      await feed(bloc, const RideCategorySelected(RideCategory.xl));
+      await feed(bloc, const RideCategorySelected(RideCategory.motorbike));
       expect(
         bloc.state,
         const RideSelecting(
           pickup: 'Current location',
           destination: 'Maple St 24',
-          category: RideCategory.xl,
+          category: RideCategory.motorbike,
         ),
       );
       await bloc.close();
@@ -95,7 +95,7 @@ void main() {
 
       final completed = received.whereType<RideCompleted>().single;
       expect(completed.ride.status, RideStatus.completed);
-      expect(completed.ride.fareKip, RideCategory.standard.baseFareKip);
+      expect(completed.ride.fareKip, RideCategory.car.baseFareKip);
 
       await feed(bloc, const RideCompletionAcknowledged());
       expect(bloc.state, const RideIdle());

@@ -26,7 +26,7 @@ void main() {
         pickup: 'Patuxai',
         destination: 'Wattay Airport',
       ));
-      bloc.add(const RideCategorySelected(RideCategory.xl));
+      bloc.add(const RideCategorySelected(RideCategory.motorbike));
       bloc.add(const RideConfirmRequested());
       await Future<void>.delayed(Duration.zero);
 
@@ -46,7 +46,7 @@ void main() {
       final retried = (bloc.state as RideMatching).ride;
       expect(retried.pickup, 'Patuxai');
       expect(retried.destination, 'Wattay Airport');
-      expect(retried.category, RideCategory.xl);
+      expect(retried.category, RideCategory.motorbike);
       expect(retried.fareKip, originalFare);
       expect(retried.driver, isNull);
 
